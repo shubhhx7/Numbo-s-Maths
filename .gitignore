@@ -1,0 +1,10 @@
+node_modules/
+dist/
+raw-assets/
+test-results/
+playwright-report/
+*.zip
+*.mp3
+!public/assets/**/*.mp3
+.vercel
+.DS_Store

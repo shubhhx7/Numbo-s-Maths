@@ -1,0 +1,40 @@
+{
+  "id": 5,
+  "slug": "pattern-castle",
+  "name": "Pattern Castle",
+  "theme": "castle",
+  "tagline": "Skip count across broken bridges to the castle guardian!",
+  "intro": "The last number star is guarded by a friendly frog in Pattern Castle.",
+  "topics": ["Skip counting by 2, 5 and 10", "Missing numbers", "Mixed revision"],
+  "segments": [
+    { "t": "start", "sign": "Pattern Castle! Fix the broken bridges with number patterns." },
+    { "t": "flat", "len": 6, "coins": 3 },
+    { "t": "gap", "width": 2, "coins": true },
+    { "t": "flat", "len": 4 },
+    { "t": "challenge", "c": { "kind": "bridge", "question": { "kind": "sequence", "step": 2, "min": 0, "max": 30, "fixed": { "sequence": [2, 4, null, 8, 10] } } } },
+    { "t": "checkpoint" },
+    { "t": "flat", "len": 8, "coins": 3, "enemy": "slime" },
+    { "t": "pillars", "count": 3, "coins": true },
+    { "t": "flat", "len": 4 },
+    { "t": "challenge", "c": { "kind": "blocks", "question": { "kind": "sequence", "step": 5, "min": 0, "max": 60 } } },
+    { "t": "checkpoint" },
+    { "t": "moving", "axis": "x", "width": 7 },
+    { "t": "flat", "len": 7, "coins": 2, "enemy": "fly", "heart": true },
+    { "t": "challenge", "c": { "kind": "bridge", "question": { "kind": "sequence", "step": 10, "min": 0, "max": 100 } } },
+    { "t": "checkpoint" },
+    { "t": "platforms", "count": 2, "coins": true },
+    { "t": "flat", "len": 7, "coins": 3, "enemy": "mouse" },
+    { "t": "bonus" },
+    { "t": "flat", "len": 3, "sign": "Jump ONTO the switch with the right answer!" },
+    { "t": "challenge", "c": { "kind": "switches", "question": { "kind": "missingSubtrahend", "min": 6, "max": 20 } } },
+    { "t": "checkpoint" },
+    { "t": "flat", "len": 6, "coins": 3, "sign": "The castle guardian has three questions for you!" },
+    { "t": "challenge", "c": { "kind": "guardian", "questions": [
+      { "kind": "sequence", "step": 5, "min": 0, "max": 50 },
+      { "kind": "add", "min": 4, "max": 20 },
+      { "kind": "shapeSides" }
+    ] } },
+    { "t": "flat", "len": 3 },
+    { "t": "goal" }
+  ]
+}

@@ -1,0 +1,8 @@
+# Raw asset downloads and extraction folders are never deployed; Vercel builds from source.
+*.zip
+/*.mp3
+raw-assets
+node_modules
+dist
+test-results
+playwright-report

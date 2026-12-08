@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#5ec8f2" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Numbo's Math Adventure - a friendly maths platformer for Grade 2 learners." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Numbo's Math Adventure</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="game" aria-label="Numbo's Math Adventure game"></div>
+
+      <!-- Accessible live region: questions and feedback are announced to screen readers. -->
+      <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Corner buttons (shown by ResponsiveManager / scenes). -->
+      <div id="corner-buttons" class="corner-buttons" hidden>
+        <button id="btn-pause" class="corner-btn" type="button" aria-label="Pause" hidden>
+          <img src="./assets/icons/pause.png" alt="" draggable="false" />
+        </button>
+        <button id="btn-fullscreen" class="corner-btn" type="button" aria-label="Toggle full screen" hidden>
+          <img src="./assets/icons/size_larger.png" alt="" draggable="false" />
+        </button>
+      </div>
+
+      <!-- On-screen touch controls for phones and tablets. -->
+      <div id="touch-controls" class="touch-controls" hidden>
+        <div id="touch-move" class="touch-move" aria-hidden="true">
+          <div class="touch-btn touch-left"><img src="./assets/controls/direction_left.png" alt="" draggable="false" /></div>
+          <div class="touch-btn touch-right"><img src="./assets/controls/direction_right.png" alt="" draggable="false" /></div>
+        </div>
+        <div id="touch-jump" class="touch-btn touch-jump" aria-hidden="true">
+          <img class="touch-jump-bg" src="./assets/controls/button_circle.png" alt="" draggable="false" />
+          <img class="touch-jump-icon" src="./assets/icons/jump.png" alt="" draggable="false" />
+        </div>
+      </div>
+
+      <!-- Friendly rotate-device screen (portrait on phones / during gameplay). -->
+      <div id="rotate-overlay" class="rotate-overlay" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+        <div class="rotate-card">
+          <div class="rotate-phone" aria-hidden="true"><div class="rotate-screen">🙂</div></div>
+          <h2 id="rotate-title">Turn your device sideways!</h2>
+          <p>Numbo needs a wide screen to explore. Your game is paused and safe.</p>
+          <button id="rotate-fullscreen" class="rotate-btn" type="button" hidden>Go full screen</button>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="noscript">Numbo's Math Adventure needs JavaScript to play.</div>
+      </noscript>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
