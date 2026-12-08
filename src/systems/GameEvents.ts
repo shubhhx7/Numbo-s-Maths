@@ -33,6 +33,8 @@ export interface QuestionPanelData {
   instruction: string;
   /** Optional progress line, e.g. "5 / 8" for counting. */
   progress?: string;
+  /** Optional live status line that replaces the instruction, e.g. "Collect 2 more!". */
+  status?: { text: string; tone: 'info' | 'good' | 'warn' };
   /** 1-based question number within a multi-question challenge (guardian). */
   step?: { index: number; total: number };
   /** Objects to count, drawn inside the panel (e.g. "How many gems?"). */

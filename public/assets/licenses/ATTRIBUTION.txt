@@ -1,10 +1,10 @@
 Numbo's Math Adventure uses the following third-party assets:
 
 - Kenney New Platformer Pack: CC0 1.0 (public domain) (assets/licenses/new-platformer.txt)
-- Kenney Background Elements Remastered: CC0 1.0 (public domain) (assets/licenses/background-elements.txt)
+- CraftPix Kids Fantasy Game GUI (Kids-GUI.zip): see file (assets/licenses/kids-gui.txt)
+- SunnyLand by Ansimuz (Sunny-land-files.zip): CC0 1.0 (public domain) (assets/licenses/sunnyland.txt)
 - Kenney UI Pack: CC0 1.0 (public domain) (assets/licenses/ui-pack.txt)
 - Kenney Mobile Controls: CC0 1.0 (public domain) (assets/licenses/mobile-controls.txt)
-- Kenney Medals: CC0 1.0 (public domain) (assets/licenses/medals.txt)
 - Kenney Interface Sounds: CC0 1.0 (public domain) (assets/licenses/interface-sounds.txt)
 - Kenney Impact Sounds: CC0 1.0 (public domain) (assets/licenses/impact-sounds.txt)
 - Kenney Music Jingles: CC0 1.0 (public domain) (assets/licenses/music-jingles.txt)

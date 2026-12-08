@@ -3,8 +3,8 @@ import { COLORS } from '../config/GameConfig';
 import type { VisualHint } from '../types/math';
 import { darkTxt } from './text';
 
-const BLUE = 0x4fa8ff;
-const ORANGE = 0xffa23a;
+const BLUE = 0x367bf5;
+const ORANGE = 0xff9345;
 const GREY = 0xc9d3e3;
 
 /**

@@ -26,17 +26,17 @@ export function computeStars(p: LevelPerformance): StarResult {
   const accOk = accuracy >= ACCURACY_STAR_RATIO;
   const reasons = [
     { earned: true, text: 'Finished the level' },
-    { earned: coinsOk, text: coinsOk ? `Collected lots of coins (${p.coins}/${p.totalCoins})` : `Next time: collect half the coins (${p.coins}/${p.totalCoins})` },
-    { earned: accOk, text: accOk ? `Solved most puzzles first try (${p.firstTry}/${p.questions})` : `Next time: think, then answer (${p.firstTry}/${p.questions} first try)` },
+    { earned: coinsOk, text: coinsOk ? 'Lots of coins' : 'Next time: more coins' },
+    { earned: accOk, text: accOk ? 'Right first time' : 'Next time: think, then answer' },
   ];
   const stars = reasons.filter((r) => r.earned).length;
   return { stars, reasons, message: encouragement(stars, accuracy) };
 }
 
 export function encouragement(stars: number, accuracy: number): string {
-  if (stars >= 3) return 'Amazing! You are a maths superstar!';
-  if (stars === 2) return accuracy >= ACCURACY_STAR_RATIO ? 'Great job! Can you find more coins next time?' : 'Great job! Your brain is growing stronger!';
-  return 'You did it! Every try makes you better!';
+  if (stars >= 3) return 'Amazing! Maths superstar!';
+  if (stars === 2) return accuracy >= ACCURACY_STAR_RATIO ? 'Great job! Find more coins next time!' : 'Great job! Your brain is growing!';
+  return 'You did it! Keep trying!';
 }
 
 export const PRAISE = ['Great job!', 'Super!', 'Well done!', 'Brilliant!', 'You got it!', 'Fantastic!'];

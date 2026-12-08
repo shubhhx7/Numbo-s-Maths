@@ -327,254 +327,316 @@ export const ASSET_MANIFEST = {
         "window"
       ]
     },
-    "characters": {
-      "png": "assets/atlases/characters.png",
-      "xml": "assets/atlases/characters.xml",
-      "width": 902,
-      "height": 902,
+    "kidsgui": {
+      "png": "assets/atlases/kidsgui.png",
+      "xml": "assets/atlases/kidsgui.xml",
+      "width": 2048,
+      "height": 1024,
       "frameSizes": [
-        "128x128"
+        "46x54",
+        "160x160",
+        "139x139",
+        "78x79",
+        "36x35",
+        "35x35",
+        "80x80",
+        "214x193",
+        "114x135",
+        "260x252",
+        "318x422",
+        "272x130",
+        "114x114",
+        "138x139",
+        "138x138",
+        "115x116",
+        "116x116",
+        "139x138",
+        "116x115"
       ],
       "frames": [
-        "character_beige_climb_a",
-        "character_beige_climb_b",
-        "character_beige_duck",
-        "character_beige_front",
-        "character_beige_hit",
-        "character_beige_idle",
-        "character_beige_jump",
-        "character_beige_walk_a",
-        "character_beige_walk_b",
-        "character_green_climb_a",
-        "character_green_climb_b",
-        "character_green_duck",
-        "character_green_front",
-        "character_green_hit",
-        "character_green_idle",
-        "character_green_jump",
-        "character_green_walk_a",
-        "character_green_walk_b",
-        "character_pink_climb_a",
-        "character_pink_climb_b",
-        "character_pink_duck",
-        "character_pink_front",
-        "character_pink_hit",
-        "character_pink_idle",
-        "character_pink_jump",
-        "character_pink_walk_a",
-        "character_pink_walk_b",
-        "character_purple_climb_a",
-        "character_purple_climb_b",
-        "character_purple_duck",
-        "character_purple_front",
-        "character_purple_hit",
-        "character_purple_idle",
-        "character_purple_jump",
-        "character_purple_walk_a",
-        "character_purple_walk_b",
-        "character_yellow_climb_a",
-        "character_yellow_climb_b",
-        "character_yellow_duck",
-        "character_yellow_front",
-        "character_yellow_hit",
-        "character_yellow_idle",
-        "character_yellow_jump",
-        "character_yellow_walk_a",
-        "character_yellow_walk_b"
+        "arrow_left",
+        "arrow_right",
+        "base_orange",
+        "base_purple",
+        "base_red",
+        "base_red_small",
+        "base_teal",
+        "coins",
+        "dot_gold",
+        "dot_red",
+        "flower",
+        "house_0",
+        "house_1",
+        "house_2",
+        "house_3",
+        "house_4",
+        "house_5",
+        "lock",
+        "parchment",
+        "parchment_tall",
+        "plank",
+        "round_close",
+        "round_gift",
+        "round_home",
+        "round_info",
+        "round_music",
+        "round_music_off",
+        "round_play",
+        "round_settings",
+        "round_sound",
+        "round_sound_off",
+        "round_trophy"
       ]
     },
-    "enemies": {
-      "png": "assets/atlases/enemies.png",
-      "xml": "assets/atlases/enemies.xml",
-      "width": 519,
-      "height": 519,
+    "sunny": {
+      "png": "assets/atlases/sunny.png",
+      "xml": "assets/atlases/sunny.xml",
+      "width": 1024,
+      "height": 1024,
       "frameSizes": [
-        "64x64"
+        "21x21",
+        "12x12",
+        "40x41",
+        "33x32",
+        "35x32",
+        "32x32",
+        "15x13",
+        "64x64",
+        "88x64",
+        "88x132",
+        "88x68",
+        "72x80",
+        "66x64",
+        "16x7",
+        "36x28",
+        "16x16",
+        "46x28",
+        "22x16",
+        "22x33",
+        "87x108",
+        "79x176",
+        "82x130",
+        "123x103",
+        "32x16",
+        "28x15",
+        "53x53",
+        "66x57",
+        "16x15",
+        "18x20",
+        "16x10",
+        "17x12",
+        "15x10",
+        "15x9",
+        "128x96",
+        "119x111",
+        "119x144",
+        "112x98"
       ],
       "frames": [
-        "barnacle_attack_a",
-        "barnacle_attack_b",
-        "barnacle_attack_rest",
-        "bee_a",
-        "bee_b",
-        "bee_rest",
-        "block_fall",
-        "block_idle",
-        "block_rest",
-        "fish_blue_rest",
-        "fish_blue_swim_a",
-        "fish_blue_swim_b",
-        "fish_purple_down",
-        "fish_purple_rest",
-        "fish_purple_up",
-        "fish_yellow_rest",
-        "fish_yellow_swim_a",
-        "fish_yellow_swim_b",
-        "fly_a",
-        "fly_b",
-        "fly_rest",
-        "frog_idle",
-        "frog_jump",
-        "frog_rest",
-        "ladybug_fly",
-        "ladybug_rest",
-        "ladybug_walk_a",
-        "ladybug_walk_b",
-        "mouse_rest",
-        "mouse_walk_a",
-        "mouse_walk_b",
-        "saw_a",
-        "saw_b",
-        "saw_rest",
-        "slime_block_jump",
-        "slime_block_rest",
-        "slime_block_walk_a",
-        "slime_block_walk_b",
-        "slime_fire_flat",
-        "slime_fire_rest",
-        "slime_fire_walk_a",
-        "slime_fire_walk_b",
-        "slime_normal_flat",
-        "slime_normal_rest",
-        "slime_normal_walk_a",
-        "slime_normal_walk_b",
-        "slime_spike_flat",
-        "slime_spike_rest",
-        "slime_spike_walk_a",
-        "slime_spike_walk_b",
-        "snail_rest",
-        "snail_shell",
-        "snail_walk_a",
-        "snail_walk_b",
-        "worm_normal_move_a",
-        "worm_normal_move_b",
-        "worm_normal_rest",
-        "worm_ring_move_a",
-        "worm_ring_move_b",
-        "worm_ring_rest"
+        "cherry_0",
+        "cherry_1",
+        "cherry_2",
+        "cherry_3",
+        "cherry_4",
+        "cherry_5",
+        "cherry_6",
+        "coin_0",
+        "coin_1",
+        "coin_2",
+        "coin_3",
+        "eagle_0",
+        "eagle_1",
+        "eagle_2",
+        "eagle_3",
+        "fox_crouch_0",
+        "fox_crouch_1",
+        "fox_crouch_2",
+        "fox_dizzy_0",
+        "fox_dizzy_1",
+        "fox_dizzy_2",
+        "fox_dizzy_3",
+        "fox_dizzy_4",
+        "fox_dizzy_5",
+        "fox_hurt_0",
+        "fox_hurt_1",
+        "fox_idle_0",
+        "fox_idle_1",
+        "fox_idle_2",
+        "fox_idle_3",
+        "fox_jump_0",
+        "fox_jump_1",
+        "fox_lookup_0",
+        "fox_roll_0",
+        "fox_roll_1",
+        "fox_roll_2",
+        "fox_roll_3",
+        "fox_run_0",
+        "fox_run_1",
+        "fox_run_2",
+        "fox_run_3",
+        "fox_run_4",
+        "fox_run_5",
+        "fox_victory_0",
+        "frog_idle_0",
+        "frog_idle_1",
+        "frog_idle_2",
+        "frog_idle_3",
+        "frog_jump_0",
+        "frog_jump_1",
+        "fx_item_0",
+        "fx_item_1",
+        "fx_item_2",
+        "fx_item_3",
+        "fx_pop_0",
+        "fx_pop_1",
+        "fx_pop_2",
+        "fx_pop_3",
+        "fx_pop_4",
+        "fx_pop_5",
+        "gem_0",
+        "gem_1",
+        "gem_2",
+        "gem_3",
+        "gem_4",
+        "k_block",
+        "k_coin",
+        "k_crate",
+        "k_door",
+        "k_door_full",
+        "k_door_open",
+        "k_door_open_full",
+        "k_door_open_top",
+        "k_door_top",
+        "k_flag_a",
+        "k_flag_b",
+        "k_flag_off",
+        "k_lock",
+        "k_scoin",
+        "k_sign",
+        "k_spring",
+        "k_spring_in",
+        "k_spring_out",
+        "k_switch",
+        "k_switch_pressed",
+        "key",
+        "opossum_0",
+        "opossum_1",
+        "opossum_2",
+        "opossum_3",
+        "opossum_4",
+        "opossum_5",
+        "prop_big_crate",
+        "prop_block",
+        "prop_block_big",
+        "prop_bush",
+        "prop_crank_down",
+        "prop_crank_up",
+        "prop_crate",
+        "prop_door",
+        "prop_door_opened",
+        "prop_face_block",
+        "prop_house",
+        "prop_palm",
+        "prop_pine",
+        "prop_plant_house",
+        "prop_platform_long",
+        "prop_rock",
+        "prop_rock_1",
+        "prop_rock_2",
+        "prop_shrooms",
+        "prop_sign",
+        "prop_skulls",
+        "prop_small_platform",
+        "prop_spike_skull",
+        "prop_spikes",
+        "prop_spikes_top",
+        "prop_straw_house",
+        "prop_tree",
+        "prop_tree_house",
+        "prop_wooden_house",
+        "scoin_0",
+        "scoin_1",
+        "scoin_2",
+        "scoin_3",
+        "star",
+        "t_box_b",
+        "t_box_bl",
+        "t_box_br",
+        "t_box_l",
+        "t_box_m",
+        "t_box_r",
+        "t_box_t",
+        "t_box_tl",
+        "t_box_tr",
+        "t_cave_brick",
+        "t_cave_dark",
+        "t_cave_leaf_0",
+        "t_cave_leaf_1",
+        "t_cave_vine",
+        "t_fill",
+        "t_fill_0",
+        "t_fill_1",
+        "t_fill_2",
+        "t_fill_3",
+        "t_fill_4",
+        "t_fill_pebble",
+        "t_fill_rock",
+        "t_grass_0",
+        "t_grass_1",
+        "t_grass_2",
+        "t_log_l",
+        "t_log_m",
+        "t_log_r",
+        "t_plat_l",
+        "t_plat_m",
+        "t_plat_r",
+        "t_tuft_0",
+        "t_tuft_1",
+        "t_vine_0",
+        "t_vine_1"
       ]
     }
   },
   "images": {
-    "bg-forest": {
-      "path": "assets/backgrounds/bg-forest.png",
-      "width": 1024,
-      "height": 1024
+    "kg-dom-pause": {
+      "path": "assets/kidsgui/pause.png",
+      "width": 160,
+      "height": 160
     },
-    "bg-grass": {
-      "path": "assets/backgrounds/bg-grass.png",
-      "width": 1024,
-      "height": 1024
+    "kg-dom-fullscreen": {
+      "path": "assets/kidsgui/fullscreen.png",
+      "width": 160,
+      "height": 160
     },
-    "bg-fall": {
-      "path": "assets/backgrounds/bg-fall.png",
-      "width": 1024,
-      "height": 1024
+    "kg-dom-fullscreen_exit": {
+      "path": "assets/kidsgui/fullscreen_exit.png",
+      "width": 160,
+      "height": 160
     },
-    "bg-castles": {
-      "path": "assets/backgrounds/bg-castles.png",
-      "width": 1024,
-      "height": 1024
+    "kg-dom-left": {
+      "path": "assets/kidsgui/left.png",
+      "width": 160,
+      "height": 160
     },
-    "decor-cloud1": {
-      "path": "assets/decor/cloud1.png",
-      "width": 203,
-      "height": 121
+    "kg-dom-right": {
+      "path": "assets/kidsgui/right.png",
+      "width": 160,
+      "height": 160
     },
-    "decor-cloud2": {
-      "path": "assets/decor/cloud2.png",
-      "width": 196,
-      "height": 156
+    "kg-dom-jump": {
+      "path": "assets/kidsgui/jump.png",
+      "width": 160,
+      "height": 160
     },
-    "decor-cloud3": {
-      "path": "assets/decor/cloud3.png",
-      "width": 216,
-      "height": 139
+    "sl-back": {
+      "path": "assets/sunnyland/back.png",
+      "width": 384,
+      "height": 240
     },
-    "decor-cloud4": {
-      "path": "assets/decor/cloud4.png",
-      "width": 250,
-      "height": 146
-    },
-    "decor-tree": {
-      "path": "assets/decor/tree.png",
-      "width": 94,
-      "height": 204
-    },
-    "decor-treePine": {
-      "path": "assets/decor/treePine.png",
-      "width": 106,
-      "height": 254
-    },
-    "decor-treeLong": {
-      "path": "assets/decor/treeLong.png",
-      "width": 82,
-      "height": 249
-    },
-    "decor-treeOrange": {
-      "path": "assets/decor/treeOrange.png",
-      "width": 101,
-      "height": 259
-    },
-    "decor-treePineOrange": {
-      "path": "assets/decor/treePineOrange.png",
-      "width": 106,
-      "height": 254
-    },
-    "decor-bush1": {
-      "path": "assets/decor/bush1.png",
-      "width": 120,
-      "height": 60
-    },
-    "decor-bushAlt1": {
-      "path": "assets/decor/bushAlt1.png",
-      "width": 141,
-      "height": 47
-    },
-    "decor-bushOrange1": {
-      "path": "assets/decor/bushOrange1.png",
-      "width": 124,
-      "height": 59
-    },
-    "decor-house1": {
-      "path": "assets/decor/house1.png",
-      "width": 208,
-      "height": 224
-    },
-    "decor-house2": {
-      "path": "assets/decor/house2.png",
-      "width": 281,
-      "height": 217
-    },
-    "decor-houseAlt1": {
-      "path": "assets/decor/houseAlt1.png",
-      "width": 168,
-      "height": 224
-    },
-    "decor-tower": {
-      "path": "assets/decor/tower.png",
-      "width": 73,
-      "height": 245
-    },
-    "decor-towerAlt": {
-      "path": "assets/decor/towerAlt.png",
-      "width": 73,
-      "height": 245
-    },
-    "decor-castleSmall": {
-      "path": "assets/decor/castleSmall.png",
-      "width": 108,
-      "height": 85
-    },
-    "decor-castleSmallAlt": {
-      "path": "assets/decor/castleSmallAlt.png",
-      "width": 108,
-      "height": 85
-    },
-    "decor-fence": {
-      "path": "assets/decor/fence.png",
-      "width": 104,
-      "height": 77
+    "sl-middle": {
+      "path": "assets/sunnyland/middle.png",
+      "width": 176,
+      "height": 368
     },
     "ui-btn-yellow": {
       "path": "assets/ui/btn-yellow.png",
@@ -730,21 +792,6 @@ export const ASSET_MANIFEST = {
       "path": "assets/icons/arrow.png",
       "width": 96,
       "height": 96
-    },
-    "medal-bronze": {
-      "path": "assets/ui/medal-bronze.png",
-      "width": 40,
-      "height": 81
-    },
-    "medal-silver": {
-      "path": "assets/ui/medal-silver.png",
-      "width": 40,
-      "height": 80
-    },
-    "medal-gold": {
-      "path": "assets/ui/medal-gold.png",
-      "width": 40,
-      "height": 80
     }
   },
   "audio": {
@@ -867,143 +914,209 @@ export const ASSET_MANIFEST = {
   "fonts": {},
   "animations": {
     "numbo-idle": {
-      "atlas": "characters",
+      "atlas": "sunny",
       "frames": [
-        "character_green_idle",
-        "character_green_front"
+        "fox_idle_0",
+        "fox_idle_1",
+        "fox_idle_2",
+        "fox_idle_3"
       ],
-      "frameRate": 1.5,
+      "frameRate": 7,
       "repeat": -1
     },
     "numbo-walk": {
-      "atlas": "characters",
+      "atlas": "sunny",
       "frames": [
-        "character_green_walk_a",
-        "character_green_walk_b"
+        "fox_run_0",
+        "fox_run_1",
+        "fox_run_2",
+        "fox_run_3",
+        "fox_run_4",
+        "fox_run_5"
       ],
-      "frameRate": 9,
+      "frameRate": 13,
       "repeat": -1
     },
     "numbo-jump": {
-      "atlas": "characters",
+      "atlas": "sunny",
       "frames": [
-        "character_green_jump"
+        "fox_jump_0"
       ],
       "frameRate": 1,
       "repeat": 0
     },
     "numbo-fall": {
-      "atlas": "characters",
+      "atlas": "sunny",
       "frames": [
-        "character_green_jump"
+        "fox_jump_1"
       ],
       "frameRate": 1,
       "repeat": 0
     },
     "numbo-hit": {
-      "atlas": "characters",
+      "atlas": "sunny",
       "frames": [
-        "character_green_hit"
+        "fox_hurt_0",
+        "fox_hurt_1"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    "numbo-cheer": {
+      "atlas": "sunny",
+      "frames": [
+        "fox_victory_0",
+        "fox_jump_0",
+        "fox_victory_0",
+        "fox_idle_0"
+      ],
+      "frameRate": 4,
+      "repeat": -1
+    },
+    "numbo-victory": {
+      "atlas": "sunny",
+      "frames": [
+        "fox_victory_0"
       ],
       "frameRate": 1,
       "repeat": 0
     },
-    "numbo-cheer": {
-      "atlas": "characters",
+    "numbo-dizzy": {
+      "atlas": "sunny",
       "frames": [
-        "character_green_front",
-        "character_green_jump"
+        "fox_dizzy_0",
+        "fox_dizzy_1",
+        "fox_dizzy_2",
+        "fox_dizzy_3",
+        "fox_dizzy_4",
+        "fox_dizzy_5"
       ],
-      "frameRate": 4,
+      "frameRate": 10,
       "repeat": -1
     },
-    "slime-walk": {
-      "atlas": "enemies",
+    "opossum-walk": {
+      "atlas": "sunny",
       "frames": [
-        "slime_normal_walk_a",
-        "slime_normal_walk_b"
+        "opossum_0",
+        "opossum_1",
+        "opossum_2",
+        "opossum_3",
+        "opossum_4",
+        "opossum_5"
       ],
-      "frameRate": 4,
+      "frameRate": 10,
       "repeat": -1
     },
-    "snail-walk": {
-      "atlas": "enemies",
+    "eagle-fly": {
+      "atlas": "sunny",
       "frames": [
-        "snail_walk_a",
-        "snail_walk_b"
+        "eagle_0",
+        "eagle_1",
+        "eagle_2",
+        "eagle_3"
       ],
-      "frameRate": 3,
+      "frameRate": 8,
       "repeat": -1
     },
-    "ladybug-walk": {
-      "atlas": "enemies",
+    "sl-frog-idle": {
+      "atlas": "sunny",
       "frames": [
-        "ladybug_walk_a",
-        "ladybug_walk_b"
+        "frog_idle_0",
+        "frog_idle_1",
+        "frog_idle_2",
+        "frog_idle_3"
       ],
       "frameRate": 6,
       "repeat": -1
     },
-    "mouse-walk": {
-      "atlas": "enemies",
+    "sl-frog-jump": {
+      "atlas": "sunny",
       "frames": [
-        "mouse_walk_a",
-        "mouse_walk_b"
+        "frog_jump_0",
+        "frog_jump_1"
       ],
-      "frameRate": 7,
-      "repeat": -1
-    },
-    "bee-fly": {
-      "atlas": "enemies",
-      "frames": [
-        "bee_a",
-        "bee_b"
-      ],
-      "frameRate": 10,
-      "repeat": -1
-    },
-    "fly-fly": {
-      "atlas": "enemies",
-      "frames": [
-        "fly_a",
-        "fly_b"
-      ],
-      "frameRate": 10,
-      "repeat": -1
-    },
-    "frog-idle": {
-      "atlas": "enemies",
-      "frames": [
-        "frog_idle",
-        "frog_rest"
-      ],
-      "frameRate": 1.2,
-      "repeat": -1
-    },
-    "frog-jump": {
-      "atlas": "enemies",
-      "frames": [
-        "frog_jump"
-      ],
-      "frameRate": 1,
+      "frameRate": 6,
       "repeat": 0
     },
-    "worm-move": {
-      "atlas": "enemies",
+    "gem-spin": {
+      "atlas": "sunny",
       "frames": [
-        "worm_normal_move_a",
-        "worm_normal_move_b"
+        "gem_0",
+        "gem_1",
+        "gem_2",
+        "gem_3",
+        "gem_4"
       ],
-      "frameRate": 4,
+      "frameRate": 10,
       "repeat": -1
     },
-    "flag-wave": {
-      "atlas": "tiles",
+    "cherry-bob": {
+      "atlas": "sunny",
       "frames": [
-        "flag_green_a",
-        "flag_green_b"
+        "cherry_0",
+        "cherry_1",
+        "cherry_2",
+        "cherry_3",
+        "cherry_4",
+        "cherry_5",
+        "cherry_6"
       ],
-      "frameRate": 5,
+      "frameRate": 10,
+      "repeat": -1
+    },
+    "px-coin-spin": {
+      "atlas": "sunny",
+      "frames": [
+        "coin_0",
+        "coin_1",
+        "coin_2",
+        "coin_3"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    "px-scoin-spin": {
+      "atlas": "sunny",
+      "frames": [
+        "scoin_0",
+        "scoin_1",
+        "scoin_2",
+        "scoin_3"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    "fx-pop": {
+      "atlas": "sunny",
+      "frames": [
+        "fx_pop_0",
+        "fx_pop_1",
+        "fx_pop_2",
+        "fx_pop_3",
+        "fx_pop_4",
+        "fx_pop_5"
+      ],
+      "frameRate": 16,
+      "repeat": 0
+    },
+    "fx-item": {
+      "atlas": "sunny",
+      "frames": [
+        "fx_item_0",
+        "fx_item_1",
+        "fx_item_2",
+        "fx_item_3"
+      ],
+      "frameRate": 16,
+      "repeat": 0
+    },
+    "flag-wave": {
+      "atlas": "sunny",
+      "frames": [
+        "k_flag_a",
+        "k_flag_b"
+      ],
+      "frameRate": 4,
       "repeat": -1
     },
     "flag-yellow-wave": {

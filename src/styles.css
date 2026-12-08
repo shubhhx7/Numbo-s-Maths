@@ -4,8 +4,15 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --app-height: 100vh;
-  --touch-size: clamp(64px, 15vmin, 120px);
-  --corner-size: clamp(48px, 9vmin, 64px);
+  --touch-size: clamp(64px, 16vmin, 104px);
+  --corner-size: clamp(48px, 8.5vmin, 60px);
+  --edge: clamp(10px, 2.2vmin, 20px);
+  --ink: #243354;
+  --sky: #70cfff;
+  --blue: #367bf5;
+  --gold: #ffc83d;
+  --green: #25c878;
+  --panel: #fff9ef;
   --font: 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -18,11 +25,14 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
+  width: 100vw;
+  width: 100dvw;
   height: 100%;
   height: var(--app-height);
   height: 100dvh;
   overflow: hidden;
-  background: #1d2b53;
+  /* Matches the game sky, so even very unusual window shapes never show dark strips. */
+  background: linear-gradient(180deg, #4dbdfb 0%, #70cfff 55%, #c9f0ff 100%);
   overscroll-behavior: none;
   font-family: var(--font);
 }
@@ -42,6 +52,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: hidden;
 }
 
 #game {
@@ -52,12 +63,25 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 #game canvas {
   display: block;
   touch-action: none;
   outline: none;
+}
+
+/* Measures env(safe-area-inset-*) for the game layout (see ui/layout.ts). */
+.safe-probe {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 
 .sr-only {
@@ -76,13 +100,13 @@ body {
   display: none !important;
 }
 
-/* ---------- Corner buttons ---------- */
+/* ---------- Corner buttons (top-right: pause, full screen) ---------- */
 .corner-buttons {
   position: absolute;
-  top: calc(8px + var(--safe-top));
-  right: calc(8px + var(--safe-right));
+  top: calc(var(--edge) + var(--safe-top));
+  right: calc(var(--edge) + var(--safe-right));
   display: flex;
-  gap: 10px;
+  gap: 12px;
   z-index: 20;
 }
 
@@ -90,25 +114,35 @@ body {
   width: var(--corner-size);
   height: var(--corner-size);
   border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.9);
-  background: rgba(29, 43, 83, 0.55);
+  border: 0;
+  background: transparent;
+  filter: drop-shadow(0 4px 4px rgba(36, 51, 84, 0.3));
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   cursor: pointer;
   touch-action: manipulation;
+  transition: transform 0.08s ease-out;
+}
+
+.corner-btn:hover {
+  transform: translateY(-1px) scale(1.05);
+}
+
+.corner-btn:active {
+  transform: translateY(2px) scale(0.93);
 }
 
 .corner-btn img {
-  width: 58%;
-  height: 58%;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
 .corner-btn:focus-visible {
-  outline: 4px solid #ffd84d;
-  outline-offset: 2px;
+  outline: 4px solid var(--gold);
+  outline-offset: 3px;
 }
 
 /* ---------- Touch controls ---------- */
@@ -121,10 +155,10 @@ body {
 
 .touch-move {
   position: absolute;
-  left: calc(16px + var(--safe-left));
-  bottom: calc(16px + var(--safe-bottom));
-  width: calc(var(--touch-size) * 2 + 24px);
-  height: calc(var(--touch-size) + 16px);
+  left: calc(var(--edge) + var(--safe-left));
+  bottom: calc(var(--edge) + var(--safe-bottom));
+  width: calc(var(--touch-size) * 2 + 20px);
+  height: var(--touch-size);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -135,7 +169,13 @@ body {
 .touch-btn {
   width: var(--touch-size);
   height: var(--touch-size);
-  opacity: 0.55;
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0.82;
+  filter: drop-shadow(0 4px 6px rgba(36, 51, 84, 0.3));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: opacity 0.08s, transform 0.08s;
   pointer-events: none;
 }
@@ -146,33 +186,27 @@ body {
   pointer-events: none;
 }
 
+.touch-left img {
+  transform: none;
+}
+
 .touch-btn.active {
-  opacity: 0.95;
-  transform: scale(0.92);
+  opacity: 1;
+  transform: scale(0.9);
 }
 
 .touch-jump {
   position: absolute;
-  right: calc(20px + var(--safe-right));
-  bottom: calc(20px + var(--safe-bottom));
+  right: calc(var(--edge) + var(--safe-right));
+  bottom: calc(var(--edge) + var(--safe-bottom));
   width: calc(var(--touch-size) * 1.15);
   height: calc(var(--touch-size) * 1.15);
   pointer-events: auto;
   touch-action: none;
 }
 
-.touch-jump .touch-jump-bg {
-  position: absolute;
-  inset: 0;
-}
-
-.touch-jump .touch-jump-icon {
-  position: absolute;
-  width: 46%;
-  height: 46%;
-  left: 27%;
-  top: 27%;
-  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.6)) brightness(0.25);
+.touch-jump.active {
+  opacity: 1;
 }
 
 /* ---------- Rotate overlay ---------- */
@@ -183,39 +217,44 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #5ec8f2 0%, #a8e6ff 70%, #7ccf5a 70%, #5cb83c 100%);
+  background: linear-gradient(180deg, #4dbdfb 0%, #9fdfff 68%, #53c94f 68%, #3fae3c 100%);
   padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
   touch-action: manipulation;
 }
 
 .rotate-card {
-  background: #ffffff;
-  border: 5px solid #1d2b53;
-  border-radius: 28px;
-  padding: 24px 22px;
-  max-width: 360px;
+  background: #f7d488;
+  border: 6px solid #3f9b2a;
+  border-radius: 32px;
+  padding: 28px 24px 24px;
+  width: min(340px, 100%);
   text-align: center;
-  color: #1d2b53;
-  box-shadow: 0 8px 0 rgba(29, 43, 83, 0.35);
+  color: #5a0c12;
+  box-shadow: inset 0 0 0 6px #f9e2a8, 0 8px 0 rgba(36, 51, 84, 0.18), 0 16px 32px rgba(36, 51, 84, 0.18);
 }
 
 .rotate-card h2 {
-  margin: 14px 0 8px;
-  font-size: 26px;
+  margin: 18px 0 6px;
+  font-size: 28px;
+  line-height: 1.2;
+  color: #c8232f;
+  letter-spacing: 0.5px;
 }
 
 .rotate-card p {
   margin: 0;
   font-size: 18px;
   line-height: 1.4;
+  color: #6b4a2a;
 }
 
 .rotate-phone {
   margin: 0 auto;
-  width: 60px;
-  height: 96px;
-  border: 5px solid #1d2b53;
-  border-radius: 12px;
+  width: 64px;
+  height: 104px;
+  border: 6px solid var(--ink);
+  border-radius: 16px;
+  background: var(--sky);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -234,20 +273,21 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .rotate-phone { animation: none; transform: rotate(-90deg); }
-  .touch-btn { transition: none; }
+  .touch-btn, .corner-btn { transition: none; }
 }
 
 .rotate-btn {
-  margin-top: 16px;
-  min-height: 52px;
-  padding: 10px 22px;
+  margin-top: 18px;
+  min-height: 56px;
+  padding: 10px 28px;
   font-family: var(--font);
   font-size: 20px;
   font-weight: bold;
-  color: #1d2b53;
-  background: #ffd84d;
-  border: 4px solid #1d2b53;
-  border-radius: 16px;
+  color: #c8232f;
+  background: #f9da8f;
+  border: 4px solid #3f9b2a;
+  border-radius: 999px;
+  box-shadow: 0 5px 0 #2d7a1d;
   cursor: pointer;
 }
 

@@ -1,48 +1,43 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_HEIGHT, GAME_WIDTH } from '../config/GameConfig';
+import { COLORS } from '../config/GameConfig';
 import { AssetManager } from '../systems/AssetManager';
 import { services } from '../systems/Services';
 import { txt } from '../ui/text';
+import { PALETTE, SPACE, TYPE } from '../ui/theme';
 
-const MESSAGES = [
-  'Counting the coins...',
-  'Polishing the number stars...',
-  'Waking up the friendly critters...',
-  'Building number bridges...',
-  'Drawing the maps...',
-  'Tuning the music...',
-];
-
-/** Loading screen with a progress bar that Numbo walks along. */
+/** Loading screen: title and a progress bar that Numbo walks along (no reading needed). */
 export class LoadingScene extends Phaser.Scene {
   constructor() {
     super('Loading');
   }
 
   preload(): void {
-    const cx = GAME_WIDTH / 2;
+    const W = this.scale.width, H = this.scale.height;
+    const cx = W / 2;
     const sky = this.add.graphics();
-    sky.fillGradientStyle(0x5ec8f2, 0x5ec8f2, 0xbfeaff, 0xbfeaff, 1).fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-    txt(this, cx, 190, "Numbo's", 64, { shadow: true });
-    txt(this, cx, 262, 'Math Adventure', 84, { color: COLORS.yellowCss, shadow: true });
+    sky.fillGradientStyle(PALETTE.skyTop, PALETTE.skyTop, PALETTE.skyBottom, PALETTE.skyBottom, 1).fillRect(0, 0, W, H);
+    const titleY = H * 0.3;
+    txt(this, cx, titleY - 44, "Numbo's", TYPE.title, { shadow: true });
+    txt(this, cx, titleY + 36, 'Math Adventure', TYPE.display, { color: COLORS.yellowCss, shadow: true });
 
-    const barW = 720, barH = 34, barY = 470;
+    const barW = Math.min(720, W * 0.56), barH = 36, barY = H * 0.66;
     const bar = this.add.graphics();
-    bar.fillStyle(COLORS.navy, 1).fillRoundedRect(cx - barW / 2 - 6, barY - barH / 2 - 6, barW + 12, barH + 12, 22);
-    bar.fillStyle(0xffffff, 1).fillRoundedRect(cx - barW / 2, barY - barH / 2, barW, barH, 17);
+    // Wooden track with a cream groove (Kids GUI plank colours; the atlas is not loaded yet).
+    bar.fillStyle(0x2d7a1d, 1).fillRoundedRect(cx - barW / 2 - 6, barY - barH / 2 - 2, barW + 12, barH + 10, (barH + 10) / 2);
+    bar.fillStyle(0x6b3f1d, 1).fillRoundedRect(cx - barW / 2, barY - barH / 2, barW, barH, barH / 2);
+    bar.fillStyle(0xf7d488, 1).fillRoundedRect(cx - barW / 2 + 4, barY - barH / 2 + 4, barW - 8, barH - 8, (barH - 8) / 2);
     const fill = this.add.graphics();
-    const numbo = this.add.sprite(cx - barW / 2, barY - barH / 2 - 4, 'characters', 'character_green_walk_a').setOrigin(0.5, 1).setScale(0.8);
-    const star = this.add.image(cx + barW / 2 + 40, barY, 'ui-star').setDisplaySize(64, 64);
+    const numbo = this.add.sprite(cx - barW / 2, barY - barH / 2 + 4, 'sunny', 'fox_run_0').setOrigin(0.5, 1).setScale(3);
+    this.textures.get('sunny').setFilter(Phaser.Textures.FilterMode.NEAREST);
+    const star = this.add.image(cx + barW / 2 + SPACE.lg + 24, barY, 'ui-star').setDisplaySize(64, 64);
     this.tweens.add({ targets: star, angle: 360, duration: 4000, repeat: -1 });
-    const pct = txt(this, cx, barY + 64, '0%', 30);
-    const msg = txt(this, cx, barY + 112, MESSAGES[0], 28, { bold: false });
+    const pct = txt(this, cx, barY + barH / 2 + SPACE.lg + 4, '0%', TYPE.small);
     let frame = 0;
-    this.time.addEvent({ delay: 160, loop: true, callback: () => { frame ^= 1; numbo.setFrame(frame ? 'character_green_walk_b' : 'character_green_walk_a'); } });
-    this.time.addEvent({ delay: 1300, loop: true, callback: () => msg.setText(MESSAGES[Math.floor(Math.random() * MESSAGES.length)]) });
+    this.time.addEvent({ delay: 80, loop: true, callback: () => { frame = (frame + 1) % 6; numbo.setFrame(`fox_run_${frame}`); } });
 
     this.load.on(Phaser.Loader.Events.PROGRESS, (v: number) => {
       fill.clear();
-      fill.fillStyle(COLORS.green, 1).fillRoundedRect(cx - barW / 2 + 4, barY - barH / 2 + 4, Math.max(26, (barW - 8) * v), barH - 8, 13);
+      fill.fillStyle(0x53c94f, 1).fillRoundedRect(cx - barW / 2 + 5, barY - barH / 2 + 5, Math.max(26, (barW - 10) * v), barH - 10, (barH - 10) / 2);
       numbo.x = cx - barW / 2 + (barW - 20) * v + 10;
       pct.setText(`${Math.round(v * 100)}%`);
     });

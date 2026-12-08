@@ -34,13 +34,13 @@ export interface ChallengeHost {
 }
 
 export const INSTRUCTIONS = {
-  blocks: 'Jump into the block with the right answer!',
-  switches: 'Jump ONTO the switch with the right answer!',
-  paths: 'Walk into the door with the right answer!',
-  bridge: 'Jump into the block that fixes the bridge!',
-  order: 'Jump into the blocks in order!',
-  guardian: 'Answer the guardian by jumping into a block!',
-  counting: 'Collect exactly the right number of silver coins, then go to the gate!',
+  blocks: 'Bump the right answer!',
+  switches: 'Land on the right switch!',
+  paths: 'Walk into the right door!',
+  bridge: 'Bump a block to fix the bridge!',
+  order: 'Bump the blocks in order!',
+  guardian: 'Bump the right answer!',
+  counting: 'Then walk to the gate!',
 };
 
 export abstract class Challenge {

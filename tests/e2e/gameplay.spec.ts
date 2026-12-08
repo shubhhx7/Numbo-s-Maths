@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { activeScenes, clickGame, openGame, SAVE_KEY, startLevel, trackErrors, waitForScene } from './helpers';
+import { activeScenes, clickButton, openGame, SAVE_KEY, startLevel, trackErrors, waitForScene } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const state = (page: import('@playwright/test').Page) => page.evaluate(() => (window as any).__numboGame.testState());
@@ -102,7 +102,7 @@ test.describe('controls, mistakes and pausing', () => {
     await waitForScene(page, 'Pause');
     expect((await state(page)).paused).toBe(true);
     await page.screenshot({ path: 'test-results/pause-menu.png' });
-    await clickGame(page, 640, 200); // Keep playing
+    await clickButton(page, 'Keep playing');
     await page.waitForTimeout(400);
     const s = await state(page);
     expect(s.paused).toBe(false);
@@ -130,11 +130,11 @@ test.describe('controls, mistakes and pausing', () => {
     await startLevel(page, 2);
     await page.evaluate(() => (window as any).__numboGame.openPauseMenu());
     await waitForScene(page, 'Pause');
-    await clickGame(page, 640, 392); // Restart level
+    await clickButton(page, 'Restart level');
     await page.waitForFunction(() => (window as any).__numboGame?.levelId === 2 && !(window as any).__numboGame.scene.isPaused());
     await page.evaluate(() => (window as any).__numboGame.openPauseMenu());
     await waitForScene(page, 'Pause');
-    await clickGame(page, 640, 484); // Choose level
+    await clickButton(page, 'Choose level');
     await waitForScene(page, 'WorldMap');
     expect(await activeScenes(page)).not.toContain('Game');
   });
@@ -153,8 +153,8 @@ test.describe('controls, mistakes and pausing', () => {
   test('music and sound toggles persist', async ({ page }) => {
     await openGame(page);
     await waitForScene(page, 'MainMenu');
-    await clickGame(page, 80, 650); // music
-    await clickGame(page, 180, 650); // sfx
+    await clickButton(page, 'Music');
+    await clickButton(page, 'Sound effects');
     const s = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}').settings, SAVE_KEY);
     expect(s.music).toBe(false);
     expect(s.sfx).toBe(false);

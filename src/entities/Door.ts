@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, TILE } from '../config/GameConfig';
+import { PALETTE } from '../ui/theme';
 import type { Answer } from '../types/math';
 import { AssetManager } from '../systems/AssetManager';
 import { darkTxt, drawPanel } from '../ui/text';
@@ -29,7 +30,7 @@ export class Door {
     this.zone = scene.add.zone(this.x, this.bottomY - 50, 24, 90);
     scene.physics.add.existing(this.zone, true);
     const bg = scene.add.graphics();
-    drawPanel(bg, 0, 0, 104, 56, { radius: 14, border: 4, fill: 0xfff3b0 });
+    drawPanel(bg, 0, 0, 104, 56, { radius: 14, border: 3, borderColor: PALETTE.plateEdge, fill: 0xfff3b0 });
     this.label = darkTxt(scene, 0, 0, '', 34);
     // Sign to the left of the door, at head height, so it is visible for both paths.
     this.sign = scene.add.container(this.x - 96, this.bottomY - TILE * 1.6, [bg, this.label]).setDepth(DEPTH.worldUi);

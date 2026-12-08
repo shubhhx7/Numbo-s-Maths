@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, PHYSICS, STORAGE_TEST_FLAG } from './config/GameConfig';
+import { PHYSICS, STORAGE_TEST_FLAG } from './config/GameConfig';
 import { BootScene } from './scenes/BootScene';
 import { FinalScene } from './scenes/FinalScene';
 import { GameScene } from './scenes/GameScene';
@@ -16,6 +16,8 @@ import { ProgressManager } from './systems/ProgressManager';
 import { ResponsiveManager } from './systems/ResponsiveManager';
 import { services } from './systems/Services';
 import { TouchControls } from './ui/TouchControls';
+import { computeGameSize } from './systems/viewport';
+import { auditLayout } from './ui/layout';
 
 
 const params = new URLSearchParams(window.location.search);
@@ -24,19 +26,23 @@ services.testMode = params.has('test') || (() => { try { return localStorage.get
 const prefersReduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 services.progress = new ProgressManager(undefined, prefersReduced);
 
+// Responsive game size: fills the whole screen (no letterboxing), see systems/viewport.ts.
+const host = document.getElementById('game');
+const initial = computeGameSize(host?.clientWidth || window.innerWidth, host?.clientHeight || window.innerHeight);
+
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
-  backgroundColor: '#1d2b53',
+  width: initial.width,
+  height: initial.height,
+  backgroundColor: '#70cfff',
   pixelArt: false,
   roundPixels: true,
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: GAME_WIDTH,
-    height: GAME_HEIGHT,
+    width: initial.width,
+    height: initial.height,
   },
   physics: {
     default: 'arcade',
@@ -60,4 +66,5 @@ game.events.once(Phaser.Core.Events.READY, () => game.canvas.setAttribute('tabin
 if (services.testMode) {
   (window as unknown as { __game: Phaser.Game; __services: typeof services }).__game = game;
   (window as unknown as { __services: typeof services }).__services = services;
+  (window as unknown as { __layoutAudit: () => string[] }).__layoutAudit = () => auditLayout(game);
 }

@@ -13,12 +13,14 @@ export const MIN_GROUND = 6;
 export const MAX_GROUND = 10;
 export const WATER_ROW = 10;
 
+// SunnyLand props ('sl:<frame>'), a distinct set per level: forest, seaside, cave, village, tree-tops.
+// Array lengths match the previous sets so the seeded level layouts stay identical.
 const DECOR_BY_THEME: Record<ThemeId, { big: string[]; small: string[] }> = {
-  forest: { big: ['decor-tree', 'decor-treePine', 'decor-treeLong', 'decor-tree'], small: ['tile:bush', 'tile:grass', 'tile:mushroom_red', 'tile:mushroom_brown', 'decor-bush1', 'tile:rock'] },
-  valley: { big: ['decor-treeLong', 'decor-tree', 'decor-fence'], small: ['tile:bush', 'tile:grass', 'decor-bushAlt1', 'tile:cactus', 'tile:rock'] },
-  cave: { big: [], small: ['tile:rock', 'tile:mushroom_brown', 'tile:mushroom_red', 'tile:torch'] },
-  kingdom: { big: ['decor-house1', 'decor-houseAlt1', 'decor-treeOrange', 'decor-treePineOrange', 'decor-house2'], small: ['tile:bush', 'decor-bushOrange1', 'tile:grass_purple', 'tile:fence', 'tile:mushroom_red'] },
-  castle: { big: ['decor-tower', 'decor-towerAlt', 'decor-castleSmall'], small: ['tile:torch', 'tile:rock', 'tile:fence', 'tile:bush'] },
+  forest: { big: ['sl:prop_tree', 'sl:prop_pine', 'sl:prop_pine', 'sl:prop_tree'], small: ['sl:prop_bush', 'sl:t_tuft_0', 'sl:prop_shrooms', 'sl:prop_shrooms', 'sl:prop_bush', 'sl:prop_rock'] },
+  valley: { big: ['sl:prop_palm', 'sl:prop_palm', 'sl:prop_tree'], small: ['sl:prop_bush', 'sl:t_tuft_1', 'sl:prop_bush', 'sl:prop_rock', 'sl:prop_rock'] },
+  cave: { big: [], small: ['sl:prop_rock', 'sl:prop_shrooms', 'sl:prop_shrooms', 'sl:prop_rock_1'] },
+  kingdom: { big: ['sl:prop_house', 'sl:prop_wooden_house', 'sl:prop_tree', 'sl:prop_straw_house', 'sl:prop_plant_house'], small: ['sl:prop_bush', 'sl:prop_bush', 'sl:t_tuft_0', 'sl:prop_crate', 'sl:prop_shrooms'] },
+  castle: { big: ['sl:prop_tree_house', 'sl:prop_pine', 'sl:prop_rock_2'], small: ['sl:prop_rock', 'sl:prop_rock', 'sl:prop_big_crate', 'sl:prop_bush'] },
 };
 
 class Grid {
@@ -86,7 +88,7 @@ export function buildLevel(def: LevelDef): LevelLayout {
         const c0 = flat(6);
         playerStart = { c: c0 + 1, r: g - 1 };
         if (seg.sign) entities.push({ type: 'sign', id: id('sign'), c: c0 + 4, r: g - 1, text: seg.sign });
-        entities.push({ type: 'decor', key: decorTheme.big[0] ?? 'tile:rock', c: c0, r: g, back: true });
+        entities.push({ type: 'decor', key: decorTheme.big[0] ?? 'sl:prop_rock', c: c0, r: g, back: true });
         checkpoints.push({ c: c0 + 1, r: g - 1 });
         break;
       }
@@ -210,7 +212,7 @@ export function buildLevel(def: LevelDef): LevelLayout {
         const c0 = flat(12);
         goal = { c: c0 + 6, r: g - 2 };
         entities.push({ type: 'star', id: id('star'), c: goal.c, r: goal.r });
-        entities.push({ type: 'decor', key: def.theme === 'castle' || def.theme === 'kingdom' ? 'decor-castleSmall' : 'tile:sign_exit', c: c0 + 9, r: g, back: true, scale: 1.4 });
+        entities.push({ type: 'decor', key: def.theme === 'castle' ? 'sl:prop_tree_house' : 'sl:prop_house', c: c0 + 9, r: g, back: true, scale: 1.4 });
         decorate(c0, 4, 0.5);
         break;
       }

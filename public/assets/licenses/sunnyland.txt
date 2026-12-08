@@ -1,0 +1,6 @@
+SunnyLand asset pack by Luis Zuno (Ansimuz) - https://ansimuz.itch.io
+
+From the pack public-license.pdf: "All assets included in this package are licensed under the Creative Commons Zero (CC0) license."
+CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+
+Coin, counting-coin, key and goal-star pixel sprites in the same atlas are original art drawn by scripts/prepare_sunnyland.py.

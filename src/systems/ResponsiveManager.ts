@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { computeGameSize } from './viewport';
 
 export type ScreenMode = 'menu' | 'game';
 
@@ -135,7 +136,7 @@ export class ResponsiveManager {
 
   private updateFsIcon(): void {
     const img = this.fsBtn.querySelector('img');
-    if (img) img.src = this.isFullscreen ? './assets/icons/size_smaller.png' : './assets/icons/size_larger.png';
+    if (img) img.src = this.isFullscreen ? './assets/kidsgui/fullscreen_exit.png' : './assets/kidsgui/fullscreen.png';
     this.fsBtn.setAttribute('aria-label', this.isFullscreen ? 'Exit full screen' : 'Full screen');
   }
 
@@ -146,9 +147,20 @@ export class ResponsiveManager {
     this.refreshTimer = window.setTimeout(() => { this.refresh(); this.refreshTimer = null; }, 350);
   }
 
+  /** Resize the game (not just the canvas) so it always fills the screen without distortion. */
+  fitGameSize(): void {
+    const parent = document.getElementById('game');
+    const w = parent?.clientWidth || window.innerWidth;
+    const h = parent?.clientHeight || window.innerHeight;
+    const size = computeGameSize(w, h);
+    const scale = this.game.scale;
+    if (size.width !== scale.width || size.height !== scale.height) scale.setGameSize(size.width, size.height);
+  }
+
   refresh(): void {
     const h = window.visualViewport?.height ?? window.innerHeight;
     document.documentElement.style.setProperty('--app-height', `${Math.round(h)}px`);
+    this.fitGameSize();
     const needsLandscape = this.isTouch && this.isPortrait() && (this.mode === 'game' || this.isSmallScreen);
     if (needsLandscape !== this.blocked) {
       this.blocked = needsLandscape;

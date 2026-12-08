@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { activeScenes, autoplayLevel, clickGame, noScroll, openGame, SAVE_KEY, startLevel, trackErrors, waitForScene } from './helpers';
+import { activeScenes, autoplayLevel, clickButton, noScroll, openGame, SAVE_KEY, startLevel, trackErrors, waitForScene } from './helpers';
 
 test.describe('menus and progression', () => {
   test('loads, shows the menu and starts the adventure via Play -> story -> level 1', async ({ page }) => {
@@ -8,9 +8,9 @@ test.describe('menus and progression', () => {
     await waitForScene(page, 'MainMenu');
     await noScroll(page);
     await page.screenshot({ path: 'test-results/flow-menu.png' });
-    await clickGame(page, 640, 362); // Play
+    await clickButton(page, 'Play');
     await waitForScene(page, 'Intro');
-    await clickGame(page, 130, 60); // Skip
+    await clickButton(page, 'Skip');
     await waitForScene(page, 'Game');
     await waitForScene(page, 'HUD');
     const save = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), SAVE_KEY);
@@ -33,11 +33,11 @@ test.describe('menus and progression', () => {
     await waitForScene(page, 'WorldMap');
     await page.screenshot({ path: 'test-results/flow-map-new.png' });
     // Clicking locked level 3 does nothing.
-    await clickGame(page, 650, 460);
+    await clickButton(page, 'Level 3');
     await page.waitForTimeout(600);
     expect(await activeScenes(page)).toContain('WorldMap');
     // Level 1 starts.
-    await clickGame(page, 170, 470);
+    await clickButton(page, 'Level 1');
     await waitForScene(page, 'Game');
   });
 
@@ -73,7 +73,7 @@ test.describe('menus and progression', () => {
       await waitForScene(page, 'Results');
     }
     await page.waitForTimeout(1500);
-    await clickGame(page, 640, 630); // "Bring the stars home!"
+    await clickButton(page, 'Bring the stars home!');
     await waitForScene(page, 'Final');
     await page.waitForTimeout(2500);
     await page.screenshot({ path: 'test-results/final.png' });

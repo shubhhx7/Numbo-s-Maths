@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, DEPTH, TILE } from '../config/GameConfig';
+import { PALETTE } from '../ui/theme';
 import type { Answer } from '../types/math';
 import { AssetManager } from '../systems/AssetManager';
 import { darkTxt, drawPanel } from '../ui/text';
@@ -31,7 +32,7 @@ export class NumberSwitch extends Phaser.GameObjects.Sprite {
     this.post = scene.add.graphics().setDepth(DEPTH.blocks - 1);
     this.post.fillStyle(COLORS.navy, 1).fillRect(this.x - 4, signY, 8, 100);
     const bg = scene.add.graphics();
-    drawPanel(bg, 0, 0, 96, 64, { radius: 16, border: 4 });
+    drawPanel(bg, 0, 0, 96, 64, { radius: 16, border: 3, borderColor: PALETTE.plateEdge, fill: PALETTE.plate });
     this.label = darkTxt(scene, 0, 0, '', 36);
     this.sign = scene.add.container(this.x, signY, [bg, this.label]).setDepth(DEPTH.blocks + 1);
   }

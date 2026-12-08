@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { COLORS, DEPTH, TILE } from '../config/GameConfig';
+import { DEPTH, TILE } from '../config/GameConfig';
+import { PALETTE } from '../ui/theme';
 import { AssetManager } from '../systems/AssetManager';
 import { darkTxt, drawPanel } from '../ui/text';
 import { reducedMotion } from '../systems/Services';
@@ -41,14 +42,14 @@ export class Sign {
     this.x = c * TILE + TILE / 2;
     const y = (r + 1) * TILE;
     const f = AssetManager.frame(scene, 'tiles', 'sign');
-    scene.add.image(this.x, y - TILE / 2, f.key, f.frame).setDepth(DEPTH.decorFront);
+    scene.add.image(this.x, y + 2, f.key, f.frame).setOrigin(0.5, 1).setDepth(DEPTH.decorBack);
     const label = darkTxt(scene, 0, 0, text, 26, { wrap: 380 });
     const w = Math.min(420, label.width + 40);
     const h = label.height + 30;
     const bg = scene.add.graphics();
-    drawPanel(bg, 0, 0, w, h, { radius: 18, border: 4 });
+    drawPanel(bg, 0, 0, w, h, { radius: 18, border: 3, borderColor: PALETTE.plateEdge, fill: PALETTE.plate });
     bg.fillStyle(0xffffff, 1).fillTriangle(-14, h / 2 - 2, 14, h / 2 - 2, 0, h / 2 + 18);
-    bg.lineStyle(4, COLORS.navy, 1).lineBetween(-14, h / 2, 0, h / 2 + 18).lineBetween(14, h / 2, 0, h / 2 + 18);
+    bg.lineStyle(4, PALETTE.plateEdge, 1).lineBetween(-14, h / 2, 0, h / 2 + 18).lineBetween(14, h / 2, 0, h / 2 + 18);
     this.bubble = scene.add.container(this.x, y - TILE - h / 2 - 34, [bg, label]).setDepth(DEPTH.worldUi).setAlpha(0).setScale(0.8);
   }
 
@@ -93,13 +94,14 @@ export class Guardian extends Phaser.GameObjects.Sprite {
   private bubbleText: Phaser.GameObjects.Text;
 
   constructor(scene: Phaser.Scene, c: number, r: number) {
-    const f = AssetManager.frame(scene, 'enemies', 'frog_idle');
-    super(scene, c * TILE + TILE, (r + 1) * TILE, f.key, f.frame);
-    this.setOrigin(0.5, 1).setScale(2.6).setDepth(DEPTH.enemies).setFlipX(false);
+    const f = AssetManager.frame(scene, 'sunny', 'frog_idle_0');
+    super(scene, c * TILE + TILE, (r + 1) * TILE + 15, f.key, f.frame);
+    // SunnyLand frog (faces left, towards Numbo) at a whole-number pixel scale.
+    this.setOrigin(0.5, 1).setScale(5).setDepth(DEPTH.enemies).setFlipX(false);
     scene.add.existing(this);
-    if (scene.anims.exists('frog-idle')) this.play('frog-idle');
+    if (scene.anims.exists('sl-frog-idle')) this.play('sl-frog-idle');
     const bg = scene.add.graphics();
-    drawPanel(bg, 0, 0, 300, 96, { radius: 20, border: 4 });
+    drawPanel(bg, 0, 0, 300, 96, { radius: 20, border: 3, borderColor: PALETTE.plateEdge, fill: PALETTE.plate });
     bg.fillStyle(0xffffff, 1).fillTriangle(40, 44, 80, 44, 70, 70);
     this.bubbleText = darkTxt(scene, 0, 0, 'Hello, Numbo!', 26, { wrap: 270 });
     this.bubble = scene.add.container(this.x - 40, this.y - 230, [bg, this.bubbleText]).setDepth(DEPTH.worldUi);
@@ -111,12 +113,12 @@ export class Guardian extends Phaser.GameObjects.Sprite {
   }
 
   happy(): void {
-    const jump = AssetManager.frame(this.scene, 'enemies', 'frog_jump');
+    const jump = AssetManager.frame(this.scene, 'sunny', 'frog_jump_0');
     this.anims.stop();
     this.setTexture(jump.key, jump.frame);
     this.scene.tweens.add({
       targets: this, y: this.y - (reducedMotion() ? 20 : 60), duration: 260, yoyo: true, ease: 'Quad.Out',
-      onComplete: () => { if (this.scene.anims.exists('frog-idle')) this.play('frog-idle'); },
+      onComplete: () => { if (this.scene.anims.exists('sl-frog-idle')) this.play('sl-frog-idle'); },
     });
   }
 
@@ -166,7 +168,7 @@ export class BridgePlank {
 
   private drawBubble(missing: boolean): void {
     this.bg.clear();
-    drawPanel(this.bg, 0, 0, 92, 60, { radius: 16, border: 4, fill: missing ? 0xffe58a : 0xffffff });
+    drawPanel(this.bg, 0, 0, 92, 60, { radius: 16, border: 3, borderColor: PALETTE.plateEdge, fill: missing ? 0xffe58a : PALETTE.plate });
   }
 
   fill(text: string, delay: number): void {

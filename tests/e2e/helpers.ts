@@ -35,18 +35,47 @@ export async function startLevel(page: Page, level: number): Promise<void> {
   await page.waitForTimeout(600);
 }
 
-/** Map a point in game coordinates (1280x720) to page coordinates through the FIT scaling. */
+/** Map a point in game coordinates to page coordinates (the game size follows the screen shape). */
 export async function gamePoint(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
   return page.evaluate(([gx, gy]) => {
-    const canvas = (window as W).__game.canvas as HTMLCanvasElement;
-    const r = canvas.getBoundingClientRect();
-    return { x: r.left + (gx / 1280) * r.width, y: r.top + (gy / 720) * r.height };
+    const game = (window as W).__game;
+    const r = (game.canvas as HTMLCanvasElement).getBoundingClientRect();
+    return { x: r.left + (gx / game.scale.width) * r.width, y: r.top + (gy / game.scale.height) * r.height };
   }, [x, y]);
 }
 
 export async function clickGame(page: Page, x: number, y: number): Promise<void> {
   const p = await gamePoint(page, x, y);
   await page.mouse.click(p.x, p.y);
+}
+
+/** Centre (game coordinates) of the visible button whose accessible label starts with `label`. */
+export async function buttonPoint(page: Page, label: string): Promise<{ x: number; y: number }> {
+  const pt = await page.evaluate((lbl) => {
+    const game = (window as W).__game;
+    const scenes = game.scene.getScenes(true).reverse();
+    const walk = (list: any[]): any => {
+      for (const o of list) {
+        const name: string | undefined = o.getData?.('ui');
+        if (name?.startsWith(`button:${lbl}`) && o.visible) return o;
+        if (o.list) { const f = walk(o.list); if (f) return f; }
+      }
+      return null;
+    };
+    for (const s of scenes) {
+      const b = walk(s.children.list);
+      if (b) { const m = b.getWorldTransformMatrix(); return { x: m.tx, y: m.ty }; }
+    }
+    return null;
+  }, label);
+  expect(pt, `button "${label}"`).not.toBeNull();
+  return pt!;
+}
+
+/** Click a game button by its label through a real mouse click. */
+export async function clickButton(page: Page, label: string): Promise<void> {
+  const p = await buttonPoint(page, label);
+  await clickGame(page, p.x, p.y);
 }
 
 /**

@@ -14,7 +14,7 @@ export class Checkpoint extends Phaser.GameObjects.Sprite {
     const f = AssetManager.frame(scene, 'tiles', 'flag_off');
     super(scene, c * TILE + TILE / 2, (r + 1) * TILE, f.key, f.frame);
     this.id = id;
-    this.setOrigin(0.5, 1).setDepth(DEPTH.items).setScale(1.2);
+    this.setOrigin(0.15, 1).setDepth(DEPTH.items);
     scene.add.existing(this);
     this.zone = scene.add.zone(this.x, this.y - 64, 70, 128);
     scene.physics.add.existing(this.zone, true);
@@ -26,7 +26,7 @@ export class Checkpoint extends Phaser.GameObjects.Sprite {
     if (this.active2) return false;
     this.active2 = true;
     if (this.scene.anims.exists('flag-wave')) this.play('flag-wave');
-    this.scene.tweens.add({ targets: this, scaleY: 1.35, duration: 120, yoyo: true });
+    this.scene.tweens.add({ targets: this, scaleY: 1.15, duration: 120, yoyo: true });
     return true;
   }
 }

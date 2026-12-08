@@ -8,7 +8,7 @@ export class OrderChallenge extends AnswerBlockChallenge {
   private progress = 0;
 
   override instruction(): string {
-    return `${INSTRUCTIONS.order} (${this.question.prompt.toLowerCase()})`;
+    return INSTRUCTIONS.order;
   }
 
   protected override panelExtras() {

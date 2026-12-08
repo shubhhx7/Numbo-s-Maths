@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, DEPTH } from '../config/GameConfig';
+import { DEPTH } from '../config/GameConfig';
 import type { Answer } from '../types/math';
 import { AssetManager } from '../systems/AssetManager';
 import { darkTxt } from '../ui/text';
@@ -14,6 +14,8 @@ export class AnswerBlock extends Phaser.Physics.Arcade.Image {
   blockState: 'idle' | 'correct' | 'locked' | 'used' = 'idle';
   private badge?: Phaser.GameObjects.Text;
   private baseFrame: string;
+  /** Occasional sparkle on the corner while the block waits for an answer (visual only). */
+  private twinkle?: Phaser.GameObjects.Image;
 
   constructor(scene: Phaser.Scene, x: number, y: number, slot: number, baseFrame = 'block_yellow') {
     const f = AssetManager.frame(scene, 'tiles', baseFrame);
@@ -24,6 +26,10 @@ export class AnswerBlock extends Phaser.Physics.Arcade.Image {
     scene.physics.add.existing(this, true);
     this.setDepth(DEPTH.blocks);
     this.label = darkTxt(scene, x, y, '', 34).setDepth(DEPTH.blocks + 1);
+    if (!reducedMotion() && scene.textures.exists('scn-twinkle')) {
+      this.twinkle = scene.add.image(x + 24, y - 24, 'scn-twinkle').setDepth(DEPTH.blocks + 2).setScale(0);
+      scene.tweens.add({ targets: this.twinkle, scale: { from: 0, to: 0.6 }, angle: { from: 0, to: 90 }, duration: 380, yoyo: true, repeat: -1, repeatDelay: 1700 + slot * 410, delay: 300 + slot * 520, ease: 'Sine.InOut' });
+    }
   }
 
   setValue(v: Answer): void {
@@ -41,9 +47,12 @@ export class AnswerBlock extends Phaser.Physics.Arcade.Image {
     const frames = { idle: this.baseFrame, correct: 'block_green', locked: 'block_empty', used: 'block_blue' } as const;
     const f = AssetManager.frame(this.scene, 'tiles', frames[state]);
     this.setTexture(f.key, f.frame);
-    this.label.setColor(state === 'correct' || state === 'used' ? '#ffffff' : COLORS.navyCss);
-    this.label.setStroke(COLORS.navyCss, state === 'correct' || state === 'used' ? 5 : 0);
+    // Cream numbers with a dark outline read clearly on the brown SunnyLand blocks.
+    this.label.setColor(state === 'correct' ? '#b8ff9a' : '#fff6dc');
+    this.label.setStroke('#3b1d12', 7);
+    if (state === 'correct') this.setTint(0xc8ffc0); else this.clearTint();
     this.label.setAlpha(state === 'locked' ? 0.5 : 1);
+    this.twinkle?.setVisible(state === 'idle');
     return this;
   }
 
@@ -68,6 +77,7 @@ export class AnswerBlock extends Phaser.Physics.Arcade.Image {
   override destroy(fromScene?: boolean): void {
     this.label.destroy();
     this.badge?.destroy();
+    this.twinkle?.destroy();
     super.destroy(fromScene);
   }
 }

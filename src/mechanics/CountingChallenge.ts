@@ -3,9 +3,10 @@ import { DEPTH, TILE } from '../config/GameConfig';
 import { AnswerBlock } from '../entities/AnswerBlock';
 import { Collectible } from '../entities/Collectible';
 import { services } from '../systems/Services';
-import { Challenge } from './Challenge';
+import { Challenge, INSTRUCTIONS } from './Challenge';
 import type { QuestionSpec } from '../types/math';
 import { txt } from '../ui/text';
+import { countingStatus } from './countingStatus';
 
 /**
  * Exact counting: collect exactly N silver challenge coins (separate from gold reward coins),
@@ -34,7 +35,7 @@ export class CountingChallenge extends Challenge {
     const pb = this.layout.putBack!;
     this.putBack = new AnswerBlock(this.scene, pb.c * TILE + TILE / 2, pb.r * TILE + TILE / 2, 0, 'block_blue');
     this.putBack.setValue('−1');
-    this.putBack.label.setColor('#ffffff').setStroke('#1d2b53', 5);
+    this.putBack.label.setColor('#ffffff').setStroke('#243354', 5);
     this.host.registerBlock(this.putBack, () => this.onPutBack());
     this.makeGate();
     this.gate?.setLabel(String(this.target));
@@ -47,16 +48,26 @@ export class CountingChallenge extends Challenge {
   }
 
   instruction(): string {
-    return `Collect exactly ${this.target} silver coins, then go to the gate!`;
+    return INSTRUCTIONS.counting;
+  }
+
+  /** Current status: counter, message and colour all come from countingStatus(count, target). */
+  get status() {
+    return countingStatus(this.count, this.target);
   }
 
   protected override panelExtras() {
-    return { progress: `${this.count} / ${this.target}` };
+    const st = this.status;
+    return { progress: st.progress, status: { text: st.message, tone: st.tone } };
   }
 
+  /** Called immediately after every collect / put-back: counter, panel and hint stay in step. */
   private updateCounter(): void {
-    this.counterText.setText(`${this.count} / ${this.target}`);
-    this.counterText.setColor(this.count === this.target ? '#7dffa0' : this.count > this.target ? '#ffb36b' : '#ffffff');
+    const st = this.status;
+    this.counterText.setText(st.progress);
+    this.counterText.setColor(st.state === 'exact' ? '#7dffa0' : st.state === 'over' ? '#ffb36b' : '#ffffff');
+    // Any older hint text (e.g. from a gate check) would now be stale: the status line replaces it.
+    this.host.clearHint();
     this.refreshPanel();
   }
 
@@ -68,8 +79,7 @@ export class CountingChallenge extends Challenge {
     services.audio.play('sfx-gem', { rate: 1 + Math.min(this.count, 12) * 0.04 });
     this.host.feedback('info', String(this.count), coin.x, coin.y - 30);
     this.updateCounter();
-    if (this.count === this.target) this.host.feedback('info', `That's ${this.target}! Go to the gate!`, this.host.player.x, this.host.player.y - 120);
-    else if (this.count === this.target + 1) this.host.showHint(this.question, 1, `Oops, that's ${this.count}. Too many! Bump the −1 block to put one back.`);
+    if (this.status.state === 'exact') this.host.feedback('info', 'Perfect!', this.host.player.x, this.host.player.y - 120);
   }
 
   private onPutBack(): void {
@@ -87,7 +97,6 @@ export class CountingChallenge extends Challenge {
     coin.restore(this.putBack.x, this.putBack.y - 40);
     this.host.feedback('info', `${this.count}`, this.putBack.x, this.putBack.y - 50);
     this.updateCounter();
-    if (this.count === this.target) this.host.clearHint();
   }
 
   override update(time: number, dt: number): void {
@@ -100,16 +109,14 @@ export class CountingChallenge extends Challenge {
 
   private check(): void {
     const gx = this.gate?.x ?? this.host.player.x;
-    if (this.count === this.target) {
+    const st = this.status;
+    if (st.state === 'exact') {
       this.correct(gx, this.host.player.y - 100, `Exactly ${this.target}! Great counting!`);
       this.solve();
       return;
     }
-    const diff = this.target - this.count;
-    const hint = diff > 0
-      ? `You have ${this.count}. We need ${this.target}. Find ${diff} more!`
-      : `You have ${this.count}. That's ${-diff} too many! Bump the −1 block ${-diff === 1 ? 'once' : `${-diff} times`}.`;
-    this.wrong(gx - 40, this.host.player.y - 100, this.hintLevel >= 1 ? `Let's count together! ${hint}` : hint);
+    // Not yet: the card's status line already says what to do ("Collect 2 more!" / "Put 1 coin back!").
+    this.wrong(gx - 40, this.host.player.y - 100, st.message);
   }
 
   autopilotTarget() {

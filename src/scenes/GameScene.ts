@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { DEPTH, GAME_HEIGHT, GAME_WIDTH, PHYSICS, PLAYER, TILE } from '../config/GameConfig';
+import { DEPTH, PHYSICS, PIXEL, PLAYER, TILE } from '../config/GameConfig';
 import { THEMES, type ThemeConfig } from '../config/themes';
 import { getLevel } from '../data/levels';
 import { AnswerBlock } from '../entities/AnswerBlock';
@@ -27,6 +27,7 @@ import { computeStars } from '../systems/RewardManager';
 import { announce, reducedMotion, services } from '../systems/Services';
 import type { ChallengeLayout, LevelDef, LevelLayout } from '../types/level';
 import type { Question } from '../types/math';
+import { onResize } from '../ui/layout';
 import { txt } from '../ui/text';
 
 export interface GameSceneData {
@@ -49,6 +50,9 @@ export interface ResultsData {
   topics: string[];
 }
 
+/** How far below the lowest walking surface in view the camera may look (about 1.6 tiles of ground). */
+const BELOW_GROUND = Math.round(TILE * 1.6);
+
 export class GameScene extends Phaser.Scene implements ChallengeHost {
   levelId = 1;
   def!: LevelDef;
@@ -70,7 +74,6 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
   private signs: Sign[] = [];
   private checkpoints: Checkpoint[] = [];
   private farLayer?: Phaser.GameObjects.TileSprite;
-  private clouds: Phaser.GameObjects.Image[] = [];
   private respawn = { x: 0, y: 0 };
   hearts = PLAYER.maxHearts;
   coins = 0;
@@ -98,7 +101,6 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
     this.platforms = [];
     this.signs = [];
     this.checkpoints = [];
-    this.clouds = [];
     this.waterZones = [];
     this.coinItems = [];
     this.blockHandlers = new Map();
@@ -115,6 +117,9 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
     this.menuOpen = false;
     this.orientationBlocked = false;
     this.respawning = false;
+    this.surfaceY = [];
+    this.camBottom = 0;
+    this.feedbackTexts = [];
   }
 
   get world(): Phaser.Scene {
@@ -123,6 +128,8 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
 
   create(): void {
     const progress = services.progress;
+    this.registry.set('question', null);
+    this.registry.set('hint', null);
     this.def = getLevel(this.levelId);
     this.layout = buildLevel(this.def);
     this.theme = THEMES[this.def.theme];
@@ -135,7 +142,6 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
     const worldH = this.layout.rows * TILE;
     this.physics.world.setBounds(0, 0, worldW, worldH, true, true, true, false);
     this.physics.world.gravity.y = PHYSICS.gravity;
-    this.cameras.main.setBounds(0, 0, worldW, worldH);
     this.cameras.main.setBackgroundColor(this.theme.sky);
 
     this.createBackground();
@@ -143,6 +149,7 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
     this.oneWays = this.physics.add.staticGroup();
     this.blockGroup = this.physics.add.staticGroup();
     this.renderTiles();
+    this.decorateGround();
 
     const start = this.layout.playerStart;
     this.player = new Player(this, start.c * TILE + TILE / 2, (start.r + 1) * TILE);
@@ -154,10 +161,10 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
     this.setupColliders();
 
     const cam = this.cameras.main;
-    cam.startFollow(this.player, true, 0.12, 0.12, 0, 90);
+    cam.startFollow(this.player, true, 0.12, 0.12, 0, 60);
     cam.setDeadzone(180, 120);
     cam.setRoundPixels(true);
-    cam.fadeIn(400, 29, 43, 83);
+    cam.fadeIn(400, 36, 51, 84);
 
     // HUD runs as a parallel scene above the game.
     this.scene.launch('HUD', { levelId: this.levelId, levelName: this.def.name });
@@ -186,6 +193,8 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
       services.responsive.setMode('menu');
       this.pendingHits = [];
     });
+    // Rotation / resize / full screen: keep playing, just refit the camera and background.
+    onResize(this, () => this.layoutView());
     this.registerTestHooks();
     announce(`${this.def.name}. ${this.def.intro}`);
   }
@@ -194,25 +203,136 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
   // World construction
   // ---------------------------------------------------------------------------
 
+  private sky?: Phaser.GameObjects.Graphics;
+
+  private midLayer?: Phaser.GameObjects.TileSprite;
+
+  /**
+   * SunnyLand parallax: the pixel sky-and-sea layer far away, the jungle hills in the middle
+   * (not on the seaside level, where the open sea is the point). The cave keeps its dark backdrop.
+   * Whole-number scales only, so the pixel art never smears.
+   */
   private createBackground(): void {
-    const sky = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.sky);
-    sky.fillGradientStyle(this.theme.sky, this.theme.sky, this.theme.skyBottom, this.theme.skyBottom, 1);
-    sky.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-    const farKey = AssetManager.image(this, this.theme.far);
-    const farScale = 0.82;
-    this.farLayer = this.add.tileSprite(0, 0, GAME_WIDTH / farScale, (GAME_HEIGHT + 60) / farScale, farKey)
-      .setOrigin(0, 0).setScrollFactor(0).setTileScale(1, 1).setScale(farScale).setDepth(DEPTH.far);
-    if (this.theme.dark) this.farLayer.setAlpha(1);
-    // Individual cloud sprites with slow parallax (the packed cloud strip has an opaque sky band).
-    if (this.theme.clouds) {
-      const span = this.layout.cols * TILE * 0.12 + GAME_WIDTH + 400;
-      for (let i = 0, x = 80; x < span; i++, x += 300 + ((i * 137) % 220)) {
-        const key = `decor-cloud${(i % 4) + 1}`;
-        if (!this.textures.exists(key)) continue;
-        const c = this.add.image(x, 70 + ((i * 53) % 150), key).setScrollFactor(0.12, 0).setDepth(DEPTH.clouds).setAlpha(0.95).setScale(0.8 + ((i * 31) % 40) / 100);
-        this.clouds.push(c);
+    const W = this.scale.width;
+    this.sky = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.sky);
+    const pixelSky = !this.theme.dark && this.textures.exists('sl-back');
+    const farKey = pixelSky ? 'sl-back' : AssetManager.image(this, this.theme.far);
+    const texH = (this.textures.get(farKey).getSourceImage() as { height: number }).height || 1024;
+    this.farLayer = this.add.tileSprite(0, 0, W, texH, farKey).setOrigin(0, 1).setScrollFactor(0).setDepth(DEPTH.far);
+    if (pixelSky && this.theme.id !== 'valley' && this.textures.exists('sl-middle')) {
+      this.midLayer = this.add.tileSprite(0, 0, W, 368, 'sl-middle').setOrigin(0, 0).setScrollFactor(0).setDepth(DEPTH.mid);
+    }
+    this.layoutView();
+  }
+
+  /** Flowers, mushrooms and crystals on open ground, away from anything the player interacts with. */
+  private decorateGround(): void {
+    const busy = new Set<number>();
+    const mark = (c: number, pad = 1) => { for (let d = -pad; d <= pad; d++) busy.add(c + d); };
+    for (const e of this.layout.entities) mark(e.c, e.type === 'decor' ? 0 : 1);
+    for (const ch of this.layout.challenges) for (let c = ch.c0 - 1; c <= ch.c1 + 1; c++) busy.add(c);
+    for (const cp of this.layout.checkpoints) mark(cp.c);
+    mark(this.layout.playerStart.c, 2);
+    mark(this.layout.goal.c, 2);
+    // SunnyLand grass tufts and mushrooms on open ground (none in front of anything interactive).
+    if (!this.textures.exists('sunny')) return;
+    const t = this.layout.tiles;
+    for (let c = 0; c < this.layout.cols; c++) {
+      if (busy.has(c)) continue;
+      for (let r = 1; r < this.layout.rows; r++) {
+        if (t[r][c] !== '#' || t[r - 1][c] !== '.') continue;
+        const h = ((c * 2654435761) ^ (r * 40503)) >>> 0;
+        const roll = h % 100;
+        if (this.theme.dark) {
+          if (roll < 22) this.add.image(c * TILE + TILE / 2, r * TILE + 2, 'sunny', 'prop_shrooms').setOrigin(0.5, 1).setScale(PIXEL.actor).setDepth(DEPTH.decorBack);
+        } else if (roll < 34) {
+          this.add.image(c * TILE, (r - 1) * TILE + 6, 'sunny', `t_tuft_${h % 2}`).setOrigin(0, 0).setDepth(DEPTH.decorBack);
+        } else if (roll < 40) {
+          this.add.image(c * TILE + TILE / 2, r * TILE + 2, 'sunny', 'prop_shrooms').setOrigin(0.5, 1).setScale(PIXEL.actor).setDepth(DEPTH.decorBack);
+        }
+        break;
       }
     }
+  }
+
+  /**
+   * Fit the camera and background to the current screen. Wider screens see more of the level;
+   * taller screens see more sky above it (the camera's lower limit follows the ground in view).
+   */
+  private layoutView(): void {
+    const W = this.scale.width, H = this.scale.height;
+    const cam = this.cameras.main;
+    cam.setSize(W, H);
+    this.fitCameraBounds(true);
+    this.sky?.clear();
+    const pixelSky = this.farLayer?.texture.key === 'sl-back';
+    // Above the pixel sky layer the screen continues in its exact top colour (no gradient seams).
+    const skyTop = pixelSky ? 0x47f3ff : this.theme.sky;
+    this.sky?.fillGradientStyle(skyTop, skyTop, pixelSky ? skyTop : this.theme.skyBottom, pixelSky ? skyTop : this.theme.skyBottom, 1);
+    this.sky?.fillRect(0, 0, W, H);
+    if (this.farLayer && pixelSky) {
+      // 240 px art: 3x at 720 p, 5x at 1080 p; bottom (sea) anchored to the bottom of the screen.
+      const s = Math.max(2, Math.ceil(H / 240));
+      // 239 rows from texel 1: avoids the repeat sampler's seam along the top edge.
+      this.farLayer.setScale(s).setSize(Math.ceil(W / s) + 2, 239).setOrigin(0, 1).setPosition(0, H);
+      this.farLayer.tilePositionY = 1;
+    } else if (this.farLayer) {
+      const s = H / this.farLayer.height;
+      this.farLayer.setOrigin(0, 0).setScale(s).setSize(W / s + 2, this.farLayer.height).setPosition(0, 0);
+    }
+    if (this.midLayer) {
+      // Jungle hills: crest a little above the middle of the play area.
+      const s = Math.max(2, Math.ceil(H / 240) - 1);
+      // Start one texel in: the repeating sampler would otherwise show the bottom row as a seam on top.
+      this.midLayer.setScale(s).setSize(Math.ceil(W / s) + 2, 366).setPosition(0, Math.round(H * 0.42 - 89 * s));
+      this.midLayer.tilePositionY = 1;
+    }
+    this.updateParallax(cam.scrollX);
+  }
+
+  /** Lowest walking surface per column, in world pixels (water: its surface plus a margin); null over pits. */
+  private surfaceY: (number | null)[] = [];
+  private camBottom = 0;
+
+  /**
+   * Show less underground: the camera's lower limit follows the lowest ground currently in view
+   * (plus about 1.6 tiles), so the screen is mostly play space and sky. Spare height goes upwards,
+   * where the HUD band sits over open sky.
+   */
+  private fitCameraBounds(snap = false): void {
+    const cam = this.cameras.main;
+    const W = this.scale.width, H = this.scale.height;
+    const worldW = this.layout.cols * TILE, worldH = this.layout.rows * TILE;
+    if (!this.surfaceY.length) {
+      const t = this.layout.tiles;
+      for (let c = 0; c < this.layout.cols; c++) {
+        let y: number | null = null;
+        for (let r = this.layout.rows - 1; r >= 0; r--) {
+          const ch = t[r][c];
+          if (ch === '#' || ch === 'w' || ch === 'W') y = r * TILE;
+          else if (y !== null) break;
+        }
+        // Water only needs its surface strip on screen, not a full ground margin.
+        const water = y !== null && (t[y / TILE]?.[c] === 'w' || t[y / TILE]?.[c] === 'W');
+        this.surfaceY.push(y === null ? null : water ? y - BELOW_GROUND + 40 : y);
+      }
+    }
+    // Ground near Numbo (about six tiles either side) decides; far-away dips do not pull the view down.
+    const pc = Math.floor((this.player ? this.player.x : cam.scrollX + W / 2) / TILE);
+    const x0 = Math.max(0, pc - 6), x1 = Math.min(this.layout.cols - 1, pc + 6);
+    let lowest = 0;
+    for (let c = x0; c <= x1; c++) lowest = Math.max(lowest, this.surfaceY[c] ?? 0);
+    if (!lowest) lowest = worldH - TILE * 2;
+    const target = Math.min(worldH, lowest + BELOW_GROUND);
+    this.camBottom = snap || !this.camBottom ? target : this.camBottom + (target - this.camBottom) * 0.06;
+    const bottom = Math.round(this.camBottom);
+    const top = Math.min(0, bottom - H);
+    cam.setBounds(0, top, worldW, bottom - top);
+  }
+
+  private updateParallax(scrollX: number): void {
+    if (this.farLayer) this.farLayer.tilePositionX = Math.round((scrollX * 0.08) / this.farLayer.scaleX);
+    if (this.midLayer) this.midLayer.tilePositionX = Math.round((scrollX * 0.25) / this.midLayer.scaleX);
   }
 
   private renderTiles(): void {
@@ -222,33 +342,47 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
     const terrain = this.theme.terrain;
     const at = (c: number, r: number) => (r < 0 || r >= rows ? (r >= rows ? '#' : '.') : c < 0 || c >= cols ? '#' : t[r][c]);
     const solid = (c: number, r: number) => at(c, r) === '#';
-    const useBlitter = this.textures.exists('tiles');
-    const blitter = useBlitter ? this.add.blitter(0, 0, 'tiles').setDepth(DEPTH.tiles) : null;
-    const water = useBlitter ? this.add.blitter(0, 0, 'tiles').setDepth(DEPTH.tiles + 3).setAlpha(0.9) : null;
-    const place = (c: number, r: number, frame: string, isWater = false) => {
-      const f = AssetManager.frame(this, 'tiles', frame);
-      if (f.key === 'tiles' && blitter) (isWater ? water! : blitter).create(c * TILE, r * TILE, frame);
-      else this.add.image(c * TILE + TILE / 2, r * TILE + TILE / 2, f.key, f.frame).setDepth(DEPTH.tiles);
+    // SunnyLand terrain: 16 px tiles pre-scaled 4x to the 64 px grid, drawn with blitters (one draw call).
+    const sunny = this.textures.exists('sunny') && this.textures.get('sunny').has('t_grass_0');
+    const blitter = sunny ? this.add.blitter(0, 0, 'sunny').setDepth(DEPTH.tiles) : null;
+    const water = this.add.blitter(0, 0, 'px-water').setDepth(DEPTH.tiles + 3).setAlpha(0.92);
+    const waterTop = this.add.blitter(0, 0, 'px-water-top').setDepth(DEPTH.tiles + 3).setAlpha(0.92);
+    const cave = this.theme.dark;
+    const hash = (c: number, r: number) => ((c * 73856093) ^ (r * 19349663)) >>> 0;
+    const place = (c: number, r: number, frame: string) => {
+      if (blitter) blitter.create(c * TILE, r * TILE, frame);
+      else {
+        const f = AssetManager.frame(this, 'tiles', `terrain_${terrain}_block_center`);
+        this.add.image(c * TILE + TILE / 2, r * TILE + TILE / 2, f.key, f.frame).setDepth(DEPTH.tiles);
+      }
     };
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const ch = t[r][c];
+        const h = hash(c, r);
         if (ch === '#') {
           const up = solid(c, r - 1), down = solid(c, r + 1), left = solid(c - 1, r), right = solid(c + 1, r);
           let f: string;
-          if (!up && !down) f = !left && !right ? 'block' : !left ? 'horizontal_left' : !right ? 'horizontal_right' : 'horizontal_middle';
-          else if (!left && !right) f = !up ? 'vertical_top' : !down ? 'vertical_bottom' : 'vertical_middle';
-          else if (!up) f = !left ? 'block_top_left' : !right ? 'block_top_right' : 'block_top';
-          else if (!down) f = !left ? 'block_bottom_left' : !right ? 'block_bottom_right' : 'block_bottom';
-          else f = !left ? 'block_left' : !right ? 'block_right' : 'block_center';
-          place(c, r, `terrain_${terrain}_${f}`);
+          if (!up && !down) {
+            // Floating ledge: grassy platform with a rounded underside.
+            f = !left && right ? 't_plat_l' : left && !right ? 't_plat_r' : 't_plat_m';
+          } else if (!up) {
+            // Walking surface: grass (rocky top in the cave).
+            f = cave ? `t_fill_${2 + (h % 3)}` : `t_grass_${h % 3}`;
+          } else if (!left || !right) {
+            f = !left ? 't_fill_0' : 't_fill_1';
+          } else {
+            const v = h % 11;
+            f = v === 0 ? 't_fill_rock' : v === 1 ? 't_fill_pebble' : 't_fill';
+          }
+          place(c, r, f);
         } else if (ch === '=') {
           const l = at(c - 1, r) === '=', rr = at(c + 1, r) === '=';
-          place(c, r, `terrain_${terrain}_cloud${!l && !rr ? '' : !l ? '_left' : !rr ? '_right' : '_middle'}`);
+          place(c, r, !l && rr ? 't_log_l' : l && !rr ? 't_log_r' : 't_log_m');
         } else if (ch === 'w') {
-          place(c, r, 'water_top', true);
+          waterTop.create(c * TILE, r * TILE);
         } else if (ch === 'W') {
-          place(c, r, 'water', true);
+          water.create(c * TILE, r * TILE);
         }
       }
     }
@@ -361,7 +495,7 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
             services.audio.play('sfx-gate');
             this.feedback('correct', 'Treasure!', lock.x, lock.y - 60);
             for (let i = 0; i < lock.gems; i++) {
-              const gem = new Collectible(this, 'gem', `${e.id}-gem${i}`, lock.x + (i - 1) * 56, lock.y - 70, ['gem_blue', 'gem_green', 'gem_red'][i % 3]);
+              const gem = new Collectible(this, 'gem', `${e.id}-gem${i}`, lock.x + (i - 1) * 56, lock.y - 70);
               this.physics.add.overlap(p, gem, () => this.collectCoin(gem, 5));
             }
             this.emitHud();
@@ -427,12 +561,23 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
   private touchify(text: string): string {
     const touch = services.responsive.isTouch && (services.responsive.primaryCoarse || services.touch.touchUsed);
     if (touch) return text;
-    return text.replace('Walk with the arrow buttons.', 'Walk with the arrow keys or A and D.').replace('Jump with the jump button!', 'Jump with SPACE, W or the up arrow!');
+    return text.replace('Walk with the arrows.', 'Walk with the arrow keys.').replace('Tap jump!', 'Jump with SPACE!');
   }
 
   private addDecor(key: string, c: number, r: number, scale: number, back: boolean): void {
     const x = c * TILE + TILE / 2;
     const y = r * TILE;
+    if (key.startsWith('sl:')) {
+      // SunnyLand prop / tile at whole-number pixel scale; big props stand behind the action.
+      const frame = key.slice(3);
+      if (!this.textures.exists('sunny') || !this.textures.get('sunny').has(frame)) return;
+      const tile = frame.startsWith('t_');
+      const img = this.add.image(tile ? x - TILE / 2 : x, tile ? y - TILE + 6 : y + 3, 'sunny', frame)
+        .setOrigin(tile ? 0 : 0.5, tile ? 0 : 1).setScale(tile ? 1 : PIXEL.actor).setDepth(DEPTH.decorBack);
+      if (img.displayHeight > TILE * 2.5) img.setDepth(DEPTH.decorBack - 1);
+        void back;
+      return;
+    }
     if (key.startsWith('tile:')) {
       const frame = key.slice(5);
       if (frame === 'torch') {
@@ -503,11 +648,19 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
     this.physics.add.collider(this.player, zone);
   }
 
+  private feedbackTexts: Phaser.GameObjects.Text[] = [];
+
   feedback(kind: 'correct' | 'incorrect' | 'info', text: string, x?: number, y?: number): void {
     const px = x ?? this.player.x;
     const py = y ?? this.player.y - 120;
     const color = kind === 'correct' ? '#7dffa0' : kind === 'incorrect' ? '#ffd84d' : '#ffffff';
+    // A new message replaces any still-visible one nearby, so popups never pile up on top of each other.
+    for (const old of this.feedbackTexts) {
+      if (old.active && Math.abs(old.x - px) < 260 && Math.abs(old.y - py) < 80) { this.tweens.killTweensOf(old); old.destroy(); }
+    }
+    this.feedbackTexts = this.feedbackTexts.filter((o) => o.active);
     const t = txt(this, px, py, text, kind === 'info' ? 28 : 38, { color }).setDepth(DEPTH.worldUi + 5);
+    this.feedbackTexts.push(t);
     this.tweens.add({ targets: t, y: py - 60, alpha: { from: 1, to: 0 }, delay: kind === 'info' ? 600 : 900, duration: 700, onComplete: () => t.destroy() });
     if (!reducedMotion()) this.tweens.add({ targets: t, scale: { from: 0.6, to: 1 }, duration: 220, ease: 'Back.Out' });
     if (kind !== 'info') announce(text);
@@ -517,7 +670,7 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
     const count = reducedMotion() ? 6 : big ? 24 : 10;
     const e = this.add.particles(x, y, 'spark', {
       speed: { min: 120, max: big ? 380 : 220 }, angle: { min: 0, max: 360 }, lifespan: 700, scale: { start: 0.9, end: 0 },
-      tint: [0xffd84d, 0x7dffa0, 0x7cc8ff, 0xff9bd2, this.theme.particle], gravityY: 300, emitting: false, rotate: { min: 0, max: 360 },
+      tint: [0xffc83d, 0x25c878, 0x367bf5, 0xff9345, this.theme.particle], gravityY: 300, emitting: false, rotate: { min: 0, max: 360 },
     }).setDepth(DEPTH.fx);
     e.explode(count);
     this.time.delayedCall(900, () => e.destroy());
@@ -538,6 +691,9 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
   }
 
   showQuestion(data: QuestionPanelData | null): void {
+    // Kept in the registry so the HUD can rebuild itself after a screen resize.
+    this.registry.set('question', data);
+    if (!data || this.registry.get('hint')?.question?.id !== data.question.id) this.registry.set('hint', null);
     if (data) {
       gameBus.emit(EV.question, data);
       announce(`${data.question.spoken} ${data.instruction}`);
@@ -546,11 +702,13 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
 
   showHint(q: Question, level: 1 | 2, text: string): void {
     this.hintsShown += 1;
+    this.registry.set('hint', { question: q, level, text });
     gameBus.emit(EV.hint, { question: q, level, text });
     announce(text);
   }
 
   clearHint(): void {
+    this.registry.set('hint', null);
     gameBus.emit(EV.hintClear);
   }
 
@@ -618,12 +776,12 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
     if (this.respawning) return;
     this.respawning = true;
     const cam = this.cameras.main;
-    cam.fadeOut(250, 29, 43, 83);
+    cam.fadeOut(250, 36, 51, 84);
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.player.respawnAt(this.respawn.x, this.respawn.y - 2);
       if (refillHearts || this.hearts <= 0) this.hearts = PLAYER.maxHearts;
       this.emitHud();
-      cam.fadeIn(300, 29, 43, 83);
+      cam.fadeIn(300, 36, 51, 84);
       this.respawning = false;
     });
   }
@@ -747,7 +905,8 @@ export class GameScene extends Phaser.Scene implements ChallengeHost {
 
     // Parallax.
     const cam = this.cameras.main;
-    if (this.farLayer) this.farLayer.tilePositionX = cam.scrollX * 0.12 / 0.82;
+    this.fitCameraBounds();
+    this.updateParallax(cam.scrollX);
 
   }
 

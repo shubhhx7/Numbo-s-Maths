@@ -25,7 +25,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private dust?: Phaser.GameObjects.Particles.ParticleEmitter;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
-    const f = AssetManager.frame(scene, 'characters', 'character_green_idle');
+    const f = AssetManager.frame(scene, 'sunny', 'fox_idle_0');
     super(scene, x, y, f.key, f.frame);
     scene.add.existing(this);
     scene.physics.add.existing(this);

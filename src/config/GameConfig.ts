@@ -23,13 +23,21 @@ export const PHYSICS = {
   respawnInvulnerableMs: 1200,
 };
 
+/**
+ * SunnyLand pixel art is drawn at whole-number scales with nearest-neighbour filtering:
+ * characters, critters, pickups and props at 3x, terrain tiles at 4x (16 px -> the 64 px grid).
+ */
+export const PIXEL = { actor: 3, terrain: 4 };
+
 export const PLAYER = {
-  scale: 0.7,
-  // Body in unscaled 128x128 frame coordinates (visible pixels span x 22-106, y 26-128).
-  bodyWidth: 56,
-  bodyHeight: 84,
-  bodyOffsetX: 36,
-  bodyOffsetY: 44,
+  // Numbo is the SunnyLand fox: 33x32 frames drawn at 3x (visible fox spans x 5-25, y 9-32).
+  scale: 3,
+  // Body in unscaled frame coordinates: 42x60 px on screen, the same footprint as before,
+  // so every jump in the level designs keeps its clearance.
+  bodyWidth: 14,
+  bodyHeight: 20,
+  bodyOffsetX: 8,
+  bodyOffsetY: 12,
   maxHearts: 3,
 };
 
@@ -49,22 +57,25 @@ export const DEPTH = {
   worldUi: 50,
 };
 
+/** Vibrant, cohesive palette (see src/ui/theme.ts for the full design tokens). */
 export const COLORS = {
-  navy: 0x1d2b53,
-  navyCss: '#1d2b53',
+  navy: 0x243354,
+  navyCss: '#243354',
   white: 0xffffff,
-  yellow: 0xffd84d,
-  yellowCss: '#ffd84d',
-  green: 0x3ec46d,
-  greenCss: '#3ec46d',
+  yellow: 0xffc83d,
+  yellowCss: '#ffc83d',
+  green: 0x25c878,
+  greenCss: '#25c878',
   red: 0xff6b6b,
-  blue: 0x4fa8ff,
-  blueCss: '#4fa8ff',
-  orange: 0xffa23a,
+  blue: 0x367bf5,
+  blueCss: '#367bf5',
+  orange: 0xff9345,
+  orangeCss: '#ff9345',
   purple: 0xa78bfa,
-  panel: 0xffffff,
-  panelShadow: 0x1d2b53,
-  sky: 0xbde8ff,
+  panel: 0xfff9ef,
+  panelShadow: 0x243354,
+  sky: 0x70cfff,
+  grass: 0x53c94f,
 };
 
 export const FONT = '"Arial Rounded MT Bold", "Trebuchet MS", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';

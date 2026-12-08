@@ -1,17 +1,18 @@
 import Phaser from 'phaser';
-import { DEPTH } from '../config/GameConfig';
+import { DEPTH, PIXEL } from '../config/GameConfig';
 import { AssetManager } from '../systems/AssetManager';
 import { reducedMotion } from '../systems/Services';
 
 export type CollectibleKind = 'coin' | 'countCoin' | 'heart' | 'gem' | 'key' | 'star';
 
+// SunnyLand-style pixel pickups, drawn at whole-number scales. `body` is the pickup radius x2 in screen px.
 const FRAMES: Record<CollectibleKind, { frame: string; anim?: string; scale: number; body: number }> = {
-  coin: { frame: 'coin_gold', anim: 'coin-spin', scale: 0.8, body: 36 },
-  countCoin: { frame: 'coin_silver', anim: 'silver-spin', scale: 0.95, body: 40 },
-  heart: { frame: 'heart', scale: 0.9, body: 36 },
-  gem: { frame: 'gem_blue', scale: 0.8, body: 36 },
-  key: { frame: 'key_yellow', scale: 0.9, body: 40 },
-  star: { frame: 'star', scale: 2.0, body: 50 },
+  coin: { frame: 'coin_0', anim: 'px-coin-spin', scale: 3, body: 40 },
+  countCoin: { frame: 'scoin_0', anim: 'px-scoin-spin', scale: 4, body: 44 },
+  heart: { frame: 'cherry_0', anim: 'cherry-bob', scale: 3, body: 40 },
+  gem: { frame: 'gem_0', anim: 'gem-spin', scale: 3, body: 40 },
+  key: { frame: 'key', scale: 4, body: 44 },
+  star: { frame: 'star', scale: 4, body: 56 },
 };
 
 /**
@@ -26,11 +27,10 @@ export class Collectible extends Phaser.Physics.Arcade.Sprite {
   readonly homeY: number;
   collected = false;
   private bobTween?: Phaser.Tweens.Tween;
-  private spinTween?: Phaser.Tweens.Tween;
 
-  constructor(scene: Phaser.Scene, kind: CollectibleKind, id: string, x: number, y: number, frameOverride?: string) {
+  constructor(scene: Phaser.Scene, kind: CollectibleKind, id: string, x: number, y: number) {
     const cfg = FRAMES[kind];
-    const f = AssetManager.frame(scene, 'tiles', frameOverride ?? cfg.frame);
+    const f = AssetManager.frame(scene, 'sunny', cfg.frame);
     super(scene, x, y, f.key, f.frame);
     this.kind = kind;
     this.itemId = id;
@@ -41,11 +41,14 @@ export class Collectible extends Phaser.Physics.Arcade.Sprite {
     this.body.setAllowGravity(false);
     this.body.setImmovable(true);
     this.setScale(cfg.scale);
-    this.body.setCircle(cfg.body / 2 / cfg.scale, (64 - cfg.body / cfg.scale) / 2, (64 - cfg.body / cfg.scale) / 2);
+    const r = cfg.body / 2 / cfg.scale;
+    this.body.setCircle(r, this.width / 2 - r, this.height / 2 - r);
     this.setDepth(kind === 'star' ? DEPTH.items + 2 : DEPTH.items);
-    // Smooth pseudo-3D spin (scaleX squash) instead of a two-frame flip, staggered per coin.
-    if (cfg.anim && !reducedMotion()) {
-      this.spinTween = scene.tweens.add({ targets: this, scaleX: cfg.scale * 0.2, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.InOut', delay: Math.random() * 1500, repeatDelay: 1400 + Math.random() * 600 });
+    // Pixel-art spin / bob animation, started at a random frame so neighbours are not in lockstep.
+    if (cfg.anim && scene.anims.exists(cfg.anim)) {
+      const n = scene.anims.get(cfg.anim).frames.length;
+      this.play({ key: cfg.anim, startFrame: Math.floor(Math.random() * n) });
+      if (reducedMotion()) this.anims.pause();
     }
     if (!reducedMotion()) {
       this.bobTween = scene.tweens.add({ targets: this, y: y - (kind === 'star' ? 12 : 6), duration: kind === 'star' ? 900 : 700 + Math.random() * 300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -63,11 +66,16 @@ export class Collectible extends Phaser.Physics.Arcade.Sprite {
     this.collected = true;
     this.body.enable = false;
     this.bobTween?.stop();
-    this.spinTween?.pause();
     const glow = this.getData('glow') as Phaser.GameObjects.Image | undefined;
     glow?.setVisible(false);
-    this.scene.tweens.add({
-      targets: this, y: this.y - 50, alpha: 0, scale: this.scale * 1.4, duration: 300, ease: 'Quad.Out',
+    const scene = this.scene;
+    if (scene.anims.exists('fx-item')) {
+      const fx = scene.add.sprite(this.x, this.y, 'sunny', 'fx_item_0').setScale(PIXEL.actor).setDepth(DEPTH.fx);
+      fx.play('fx-item');
+      fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
+    }
+    scene.tweens.add({
+      targets: this, y: this.y - 40, alpha: 0, duration: 260, ease: 'Quad.Out',
       onComplete: () => { this.setVisible(false); onDone?.(); },
     });
     return true;
@@ -83,7 +91,6 @@ export class Collectible extends Phaser.Physics.Arcade.Sprite {
       onComplete: () => {
         this.body.enable = true;
         this.body.reset(this.homeX, this.homeY);
-        this.spinTween?.resume();
         const glow = this.getData('glow') as Phaser.GameObjects.Image | undefined;
         glow?.setVisible(true);
         if (!reducedMotion()) this.bobTween = this.scene.tweens.add({ targets: this, y: this.homeY - 6, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
